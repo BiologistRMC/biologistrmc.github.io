@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123a63">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="RMC-SCSS">
+  <title>RMC Smart Case Surveillance System</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="global-loader"><div class="spinner"></div><div class="msg" id="loader-msg">Loading...</div></div>
+<div id="toast-container"></div>
+
+<div id="app">
+
+  <!-- Shared hospital datalist for New Case / Investigation "type to search or select" hospital fields -->
+  <datalist id="hospital-datalist"></datalist>
+
+  <!-- ============ LOGIN SCREEN ============ -->
+  <div id="login-screen">
+    <div class="center-box" style="max-width:380px;">
+      <div class="lang-toggle" style="display:flex;justify-content:center;gap:6px;margin-bottom:14px;">
+        <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">English</button>
+        <button class="lang-btn" data-lang="gu" onclick="setLanguage('gu')">ગુજરાતી</button>
+      </div>
+      <div class="badge" style="width:56px;height:56px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;margin:0 auto 16px;">RMC</div>
+      <h2 style="margin-top:0;" data-i18n="loginTitle">RMC-SCSS Login</h2>
+      <p style="margin-top:-6px;" data-i18n="orgSubtitle">Health Branch &middot; Vector-Borne Disease Surveillance</p>
+      <div class="field full" style="margin-bottom:12px;text-align:left;">
+        <label data-i18n="yourName">Your Name</label>
+        <input type="text" id="login-userId" data-i18n-placeholder="enterFullName" placeholder="Enter your full name" autocomplete="off">
+      </div>
+      <div class="field full" style="margin-bottom:16px;text-align:left;">
+        <label data-i18n="pin">PIN</label>
+        <input type="password" id="login-pin" inputmode="numeric" maxlength="6" data-i18n-placeholder="pinPlaceholder" placeholder="4-6 digit PIN" autocomplete="off">
+      </div>
+      <button class="btn btn-primary" id="login-submit" style="width:100%;" data-i18n="logIn">Log In</button>
+      <button class="btn btn-secondary" id="btn-install" style="display:none;width:100%;margin-top:10px;" data-i18n="installApp">Install app on this phone</button>
+      <div class="footnote" id="ios-hint" style="display:none;text-align:center;margin-top:10px;" data-i18n="installIosHint">iPhone: tap the Share button, then "Add to Home Screen".</div>
+      <p id="login-error" style="color:var(--danger);font-size:13px;min-height:18px;margin-bottom:0;"></p>
+      <div class="footnote" style="text-align:center;margin-top:12px;" data-i18n="loginHint">Use the User ID given by Admin (staff can also use their name).</div>
+      <div class="footnote" style="text-align:center;margin-top:6px;"><span data-i18n="needHelp">Need help? Contact Admin:</span> <a id="login-contact-link" href="#"></a></div>
+    </div>
+  </div>
+
+  <!-- ============ AUTH GATE / ERROR (unexpected failures only) ============ -->
+  <div id="auth-error" style="display:none;">
+    <div class="center-box">
+      <h2>Access Denied</h2>
+      <p id="auth-error-msg">You are not authorized to use this application.</p>
+    </div>
+  </div>
+
+  <!-- ============ MAIN SHELL (hidden until user loads) ============ -->
+  <div id="shell" style="display:none;">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="badge">RMC</div>
+        <div class="brand-text">
+          <div class="title">RMC Smart Case Surveillance System</div>
+          <div class="subtitle" data-i18n="orgSubtitle">Health Branch &middot; Vector-Borne Disease Surveillance <span id="build-tag" style="opacity:.55;"></span></div>
+        </div>
+      </div>
+      <div class="userbox">
+        <div class="lang-toggle" style="display:flex;gap:4px;">
+          <button class="lang-btn lang-btn-header" data-lang="en" onclick="setLanguage('en')">EN</button>
+          <button class="lang-btn lang-btn-header" data-lang="gu" onclick="setLanguage('gu')">ગુ</button>
+        </div>
+        <div class="who">
+          <div class="name" id="hdr-username">-</div>
+          <div class="meta"><span id="hdr-role" class="badge-role">-</span> <span id="hdr-ward"></span></div>
+        </div>
+        <div class="avatar" id="hdr-avatar">?</div>
+        <button class="btn-logout" id="btn-changepin" data-i18n="changePin" style="margin-right:6px;">Change PIN</button>
+        <button class="btn-logout" id="btn-logout" data-i18n="logOut">Log Out</button>
+      </div>
+    </header>
+
+    <nav class="mainnav" id="mainnav"></nav>
+
+    <main>
+
+      <!-- ============ HOME ============ -->
+      <section class="page" id="page-home">
+        <div class="page-header">
+          <div>
+            <h2><span data-i18n="welcomeComma">Welcome,</span> <span id="home-username"></span></h2>
+            <div class="sub"><span id="home-role"></span> <span id="home-ward"></span></div>
+          </div>
+        </div>
+        <div class="cards-grid" id="home-cards"></div>
+        <div class="panel">
+          <h3 data-i18n="aboutTitle">About RMC-SCSS</h3>
+          <p style="color:var(--text-muted);font-size:13.5px;">
+            This system digitizes reporting, assignment, investigation and monitoring of vector-borne
+            disease cases (Dengue, Malaria, Chikungunya) for Rajkot Municipal Corporation's Urban Malaria
+            Scheme. Use the navigation bar above to move between modules.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ NEW CASE (Admin only) ============ -->
+      <section class="page" id="page-newcase">
+        <div class="page-header"><div><h2>New Case</h2><div class="sub">Register a newly reported case</div></div></div>
+        <div class="panel">
+          <form id="form-newcase">
+            <div class="form-grid">
+              <div class="field"><label>Reporting Date <span class="req">*</span></label><input type="date" id="nc-reportingDate" required></div>
+              <div class="field"><label>Patient Name <span class="req">*</span></label><input type="text" id="nc-patientName" required></div>
+              <div class="field"><label>Age <span class="req">*</span></label><input type="number" id="nc-age" min="0" max="120" required></div>
+              <div class="field"><label>Gender <span class="req">*</span></label>
+                <select id="nc-gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+              </div>
+              <div class="field"><label>Disease <span class="req">*</span></label><select id="nc-disease" required></select></div>
+              <div class="field"><label>Mobile Number <span class="req">*</span></label><input type="text" id="nc-mobile" required></div>
+              <div class="field full"><label>Address <span class="req">*</span></label><textarea id="nc-address" required></textarea></div>
+              <div class="field"><label>Ward (leave blank if unknown)</label><select id="nc-ward"><option value="">Unknown / Not yet determined</option></select></div>
+              <div class="field"><label>Health Centre</label><select id="nc-healthCentre"><option value="">Select ward first, or choose any</option></select></div>
+              <div class="field"><label>Reporting Hospital / Laboratory</label>
+                <input type="text" id="nc-hospitalLab" list="hospital-datalist" placeholder="Type to search or select">
+              </div>
+              <div class="field"><label>Report Date</label><input type="date" id="nc-reportDate"></div>
+              <div class="field"><label>Test Type</label><select id="nc-testType"><option value="">Select Disease first</option></select></div>
+              <div class="field"><label>Case Source</label>
+                <select id="nc-caseSource"><option value="">Select</option><option>Hospital</option><option>Laboratory</option><option>Field Survey</option><option>Community Report</option><option>IHIP</option><option>Other</option></select>
+              </div>
+              <div class="field full"><label>Remarks</label><textarea id="nc-remarks"></textarea></div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Case</button>
+              <button type="reset" class="btn btn-secondary">Clear Form</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ UNKNOWN CASES ============ -->
+      <section class="page" id="page-unknown">
+        <div class="page-header"><div><h2 data-i18n="unknownCasesTitle">Unknown Cases</h2><div class="sub" data-i18n="unknownCasesSub">Cases awaiting ward assignment</div></div></div>
+        <div class="toolbar"><input type="text" class="search-box" id="unknown-search" data-i18n-placeholder="searchPlaceholder" placeholder="Search by Case ID, Patient, Mobile..."></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th data-i18n="caseId">Case ID</th><th data-i18n="patient">Patient</th><th data-i18n="age">Age</th><th data-i18n="sex">Sex</th><th data-i18n="disease">Disease</th><th data-i18n="mobile">Mobile</th><th data-i18n="address">Address</th><th data-i18n="hospital">Hospital</th><th data-i18n="status">Status</th><th data-i18n="date">Date</th><th data-i18n="action">Action</th></tr></thead>
+          <tbody id="unknown-tbody"></tbody>
+        </table></div>
+      </section>
+
+      <!-- ============ MY PENDING / ALL CASES ============ -->
+      <section class="page" id="page-pending">
+        <div class="page-header"><div><h2 id="pending-title">My Pending Case</h2><div class="sub" id="pending-sub">Claimed cases awaiting Confirm Case</div></div></div>
+
+        <div class="panel" id="pending-ward-summary-panel" style="display:none;">
+          <h3 data-i18n="wardPendingOverview">Ward-wise Pending Overview</h3>
+          <div class="table-wrap" id="pending-ward-summary"></div>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" class="search-box" id="pending-search" data-i18n-placeholder="searchPlaceholder" placeholder="Search by Case ID, Patient, Mobile...">
+          <select id="pending-disease-filter"><option value="" data-i18n="allDiseases">All Diseases</option></select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th data-i18n="caseId">Case ID</th><th data-i18n="patient">Patient</th><th data-i18n="age">Age</th><th data-i18n="disease">Disease</th><th data-i18n="mobile">Mobile</th><th data-i18n="address">Address</th><th data-i18n="ward">Ward</th><th data-i18n="date">Date</th><th data-i18n="pending">Pending</th><th data-i18n="status">Status</th><th data-i18n="action">Action</th></tr></thead>
+          <tbody id="pending-tbody"></tbody>
+        </table></div>
+      </section>
+
+      <!-- ============ MY INVESTIGATION PENDING CASE ============ -->
+      <section class="page" id="page-myinvestigation">
+        <div class="page-header"><div><h2 data-i18n="myInvPendingTitle">My Investigation Pending Case</h2><div class="sub" data-i18n="myInvPendingSub">Confirmed cases awaiting the field investigation form</div></div></div>
+
+        <div class="panel" id="myinv-ward-summary-panel" style="display:none;">
+          <h3 data-i18n="wardInvOverview">Ward-wise Investigation Overview</h3>
+          <div class="table-wrap" id="myinv-ward-summary"></div>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" class="search-box" id="myinv-search" data-i18n-placeholder="searchPlaceholder" placeholder="Search by Case ID, Patient, Mobile...">
+          <select id="myinv-disease-filter"><option value="" data-i18n="allDiseases">All Diseases</option></select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th data-i18n="caseId">Case ID</th><th data-i18n="patient">Patient</th><th data-i18n="age">Age</th><th data-i18n="disease">Disease</th><th data-i18n="mobile">Mobile</th><th data-i18n="address">Address</th><th data-i18n="ward">Ward</th><th data-i18n="healthCentre">Health Centre</th><th data-i18n="date">Date</th><th data-i18n="pending">Pending</th><th data-i18n="status">Status</th><th data-i18n="action">Action</th></tr></thead>
+          <tbody id="myinv-tbody"></tbody>
+        </table></div>
+      </section>
+
+      <!-- ============ COMPLETED CASES ============ -->
+      <section class="page" id="page-completed">
+        <div class="page-header"><div><h2 data-i18n="completedCasesTitle">Completed Cases</h2><div class="sub" data-i18n="completedCasesSub">Finalized investigations</div></div></div>
+        <div class="toolbar">
+          <input type="text" class="search-box" id="completed-search" data-i18n-placeholder="searchPlaceholder" placeholder="Search by Case ID, Patient, Mobile...">
+          <select id="completed-disease-filter"><option value="" data-i18n="allDiseases">All Diseases</option></select>
+          <input type="date" id="completed-fromDate" title="From date">
+          <input type="date" id="completed-toDate" title="To date">
+          <button class="btn btn-secondary btn-sm" id="completed-clear-filters" data-i18n="clear">Clear</button>
+          <button class="btn btn-primary btn-sm" id="completed-export" data-i18n="exportCsv">Export CSV</button>
+          <button class="btn btn-primary btn-sm" id="completed-export-pdf" data-i18n="exportPdf">Export PDF</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th data-i18n="caseId">Case ID</th><th data-i18n="patient">Patient</th><th data-i18n="disease">Disease</th><th data-i18n="ward">Ward</th><th data-i18n="address">Address</th><th data-i18n="healthCentre">Health Centre</th><th data-i18n="status">Status</th><th data-i18n="investigationDate">Investigation Date</th><th data-i18n="report">Report</th></tr></thead>
+          <tbody id="completed-tbody"></tbody>
+        </table></div>
+      </section>
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page" id="page-dashboard">
+        <div class="page-header"><div><h2 data-i18n="dashboardTitle">Dashboard</h2><div class="sub" id="dashboard-sub">Live statistics</div></div></div>
+        <div class="cards-grid" id="dashboard-cards"></div>
+        <div class="grid-2col">
+          <div class="panel"><h3 data-i18n="diseaseWiseCases">Disease-wise Cases</h3><div id="dash-disease" class="table-wrap"></div></div>
+          <div class="panel"><h3 data-i18n="wardWiseLoad">Ward-wise Case Load (High-Risk Ranking)</h3><div id="dash-ward"></div></div>
+        </div>
+        <div class="grid-2col">
+          <div class="panel"><h3 data-i18n="statusDistribution">Status Distribution</h3><div id="dash-status" class="table-wrap"></div></div>
+          <div class="panel"><h3 data-i18n="monthlyTrend">Monthly Trend</h3><div id="dash-monthly" class="table-wrap"></div></div>
+        </div>
+              <div class="panel">
+          <h3 data-i18n="areaWiseLoad">Area-wise Case Load (High-Risk Areas)</h3>
+          <div id="dash-area" style="max-height:440px;overflow-y:auto;"></div>
+        </div>
+      </section>
+
+      <!-- ============ REPORTS ============ -->
+      <section class="page" id="page-reports">
+        <div class="page-header"><div><h2>Reports</h2><div class="sub">Filter and export case data</div></div></div>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="field"><label>From Date</label><input type="date" id="rpt-fromDate"></div>
+            <div class="field"><label>To Date</label><input type="date" id="rpt-toDate"></div>
+            <div class="field"><label>Disease</label><select id="rpt-disease"><option value="">All</option></select></div>
+            <div class="field"><label>Ward</label><select id="rpt-ward"><option value="">All</option></select></div>
+            <div class="field"><label>Health Centre</label><select id="rpt-healthCentre"><option value="">All</option></select></div>
+            <div class="field"><label>Status</label>
+              <select id="rpt-status"><option value="">All</option>
+                <option>NEW</option><option>Case Confirmed</option><option>Patient Not Found</option>
+                <option>Out Of City</option><option>Wrong Number</option><option>Duplicate Case</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="rpt-run">Run Report</button>
+            <button class="btn btn-secondary" id="rpt-export">Export to CSV</button>
+            <button class="btn btn-secondary" id="rpt-print">Print</button>
+          </div>
+        </div>
+        <div class="cards-grid" id="rpt-summary-cards"></div>
+        <div class="panel">
+          <h3>Report Results</h3>
+          <div class="table-wrap"><table id="rpt-table">
+            <thead><tr>
+              <th>Case ID</th><th>Patient</th><th>Disease</th><th>Ward</th><th>Health Centre</th>
+              <th>Status</th><th>Assignment</th><th>Supervisor</th><th>Reporting Date</th>
+            </tr></thead>
+            <tbody id="rpt-tbody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ============ USER MASTER ============ -->
+      <!-- ============ SETTINGS (User / Ward / Disease / Health Centre Master) ============ -->
+      <!-- ============ CONTACT DETAILS (everyone) ============ -->
+      <section class="page" id="page-contact">
+        <div class="page-header"><div><h2 data-i18n="navContact">Contact Details</h2><div class="sub" data-i18n="contactSub">For any query or problem, please contact the Admin.</div></div></div>
+        <div class="panel" style="max-width:640px;">
+          <div class="readonly-box">
+            <div class="row"><span data-i18n="contactWho">Admin &mdash; Health Branch, RMC</span><span></span></div>
+            <div class="row"><span data-i18n="contactEmail">Email</span><span><a id="contact-email-link" href="#"></a></span></div>
+            <div class="row"><span data-i18n="contactVersion">App version</span><span id="contact-version"></span></div>
+          </div>
+          <div class="form-actions"><a class="btn btn-primary" id="contact-mail-btn" href="#" style="display:inline-block;text-decoration:none;" data-i18n="contactSend">Send Email</a></div>
+          <div class="footnote" data-i18n="contactTips">In your email, please write your User ID, name, ward and the Case ID (if it is about a case). Never write your PIN.</div>
+        </div>
+      </section>
+
+      <!-- ============ HOSPITAL / LAB PORTAL: MY SUBMITTED CASES ============ -->
+      <section class="page" id="page-labcases">
+        <div class="page-header">
+          <div><h2 data-i18n="navLabCases">My Submitted Cases</h2></div>
+          <button class="btn btn-primary" onclick="showPage('labnew')" data-i18n="navLabNew">Submit New Case</button>
+        </div>
+        <div class="cards-grid" id="labcases-cards"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th data-i18n="caseId">Case ID</th><th data-i18n="date">Date</th><th data-i18n="patient">Patient</th><th data-i18n="age">Age</th><th data-i18n="disease">Disease</th><th data-i18n="mobile">Mobile</th><th data-i18n="status">Status</th></tr></thead>
+          <tbody id="labcases-tbody"></tbody>
+        </table></div>
+      </section>
+
+      <!-- ============ HOSPITAL / LAB PORTAL: SUBMIT NEW CASE ============ -->
+      <section class="page" id="page-labnew">
+        <div class="page-header"><div><h2 data-i18n="navLabNew">Submit New Case</h2><div class="sub" data-i18n="labRequiredNote">All fields except Remarks are required.</div></div></div>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="field"><label data-i18n="patientName">Patient Name</label><input type="text" id="lc-patientName"></div>
+            <div class="field"><label data-i18n="age">Age</label><input type="number" id="lc-age" min="0" max="120"></div>
+            <div class="field"><label data-i18n="gender">Gender</label>
+              <select id="lc-gender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
+            </div>
+            <div class="field"><label data-i18n="mobile">Mobile</label><input type="text" id="lc-mobile"></div>
+            <div class="field full"><label data-i18n="address">Address</label><textarea id="lc-address"></textarea></div>
+            <div class="field"><label data-i18n="disease">Disease</label><select id="lc-disease"><option value="">Select</option></select></div>
+            <div class="field"><label data-i18n="testType">Test Type</label><select id="lc-testType"><option value="">Select Disease first</option></select></div>
+            <div class="field"><label data-i18n="labReportDate">Report / Test Date</label><input type="date" id="lc-reportDate"><div class="footnote" id="lc-age-note"></div></div>
+            <div class="field full"><label data-i18n="remarks">Remarks</label><textarea id="lc-remarks"></textarea></div>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" id="lc-save" data-i18n="labSubmitCase">Submit Case</button></div>
+        </div>
+      </section>
+
+      <!-- ============ STAFF: HOSPITALS / LABS ============ -->
+      <section class="page" id="page-labs">
+        <div class="page-header">
+          <div><h2 data-i18n="navLabs">Hospitals / Labs</h2><div class="sub" data-i18n="labsSub">Private hospitals and labs that report cases directly into the system</div></div>
+          <button class="btn btn-primary" id="btn-add-lab" data-i18n="labAdd">+ Add Hospital / Lab</button>
+        </div>
+        <div class="toolbar"><input type="text" class="search-box" id="lab-search" placeholder="Search by name or User ID..."></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th data-i18n="labUserId">User ID</th><th data-i18n="labName">Hospital / Lab Name</th><th data-i18n="labType">Type</th><th data-i18n="mobile">Mobile</th><th data-i18n="labTotalSubmitted">Total Submitted</th><th data-i18n="labStatusConfirmed">Confirmed</th><th data-i18n="labStatusUntraced">Not Confirmed / Untraceable</th><th data-i18n="labStatusPending">Pending Verification</th><th>Active</th><th data-i18n="action">Action</th></tr></thead>
+          <tbody id="labs-tbody"></tbody>
+        </table></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-header"><div><h2>Settings</h2><div class="sub">Manage master data</div></div></div>
+
+        <div class="toolbar" id="settings-subnav" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:18px;">
+          <button class="btn btn-sm btn-primary" data-settings-tab="users">User Master</button>
+          <button class="btn btn-sm btn-secondary" data-settings-tab="wards">Ward Master</button>
+          <button class="btn btn-sm btn-secondary" data-settings-tab="diseases">Disease Master</button>
+          <button class="btn btn-sm btn-secondary" data-settings-tab="healthcentres">Health Centre Master</button>
+          <button class="btn btn-sm btn-secondary" data-settings-tab="hospitals">Hospital Master</button>
+          <button class="btn btn-sm btn-secondary" data-settings-tab="areas">Area / Society Master</button>
+        </div>
+
+        <div class="settings-subpage" id="settings-users">
+          <div class="page-header">
+            <div><h2 style="font-size:16px;">User Master</h2><div class="sub">Manage system users and roles</div></div>
+            <button class="btn btn-primary" id="btn-add-user">+ Add User</button>
+          </div>
+          <div class="toolbar"><input type="text" class="search-box" id="user-search" placeholder="Search by name, Gmail, role..."></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>User ID</th><th>Name</th><th>Gmail</th><th>Mobile</th><th>Role</th><th>Ward</th><th>Active</th><th>Last Login</th><th>Action</th></tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table></div>
+        </div>
+
+        <div class="settings-subpage" id="settings-wards" style="display:none;">
+          <div class="page-header">
+            <div><h2 style="font-size:16px;">Ward Master</h2><div class="sub">Manage municipal wards</div></div>
+            <button class="btn btn-primary" id="btn-add-ward">+ Add Ward</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Ward ID</th><th>Ward Name</th><th>Zone</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody id="wards-tbody"></tbody>
+          </table></div>
+        </div>
+
+        <div class="settings-subpage" id="settings-diseases" style="display:none;">
+          <div class="page-header">
+            <div><h2 style="font-size:16px;">Disease Master</h2><div class="sub">Manage tracked diseases</div></div>
+            <button class="btn btn-primary" id="btn-add-disease">+ Add Disease</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Disease ID</th><th>Name</th><th>Code</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody id="diseases-tbody"></tbody>
+          </table></div>
+        </div>
+
+        <div class="settings-subpage" id="settings-healthcentres" style="display:none;">
+          <div class="page-header">
+            <div><h2 style="font-size:16px;">Health Centre Master</h2><div class="sub">Manage health centres by ward</div></div>
+            <button class="btn btn-primary" id="btn-add-hc">+ Add Health Centre</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>HC ID</th><th>Name</th><th>Ward</th><th>Address</th><th>Contact</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody id="hc-tbody"></tbody>
+          </table></div>
+        </div>
+
+        <div class="settings-subpage" id="settings-areas" style="display:none;">
+          <div class="page-header">
+            <div><h2 style="font-size:16px;">Area / Society Master</h2><div class="sub">Added by field staff when they confirm a case. Fix typos or merge duplicates here.</div></div>
+          </div>
+          <div class="toolbar"><input type="text" class="search-box" id="area-search" placeholder="Search by area or ward..."></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Area / Society</th><th>Ward</th><th>Created By</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody id="areas-tbody"></tbody>
+          </table></div>
+        </div>
+
+        <div class="settings-subpage" id="settings-hospitals" style="display:none;">
+          <div class="page-header">
+            <div><h2 style="font-size:16px;">Hospital Master</h2><div class="sub">Regularly-reporting hospitals &amp; labs, selectable in New Case</div></div>
+            <button class="btn btn-primary" id="btn-add-hospital">+ Add Hospital</button>
+          </div>
+          <div class="toolbar"><input type="text" class="search-box" id="hospital-search" placeholder="Search by name..."></div>
+          <div class="footnote" style="margin-bottom:10px;">For a large initial list (e.g. ~200 hospitals), it's usually faster to paste rows directly into the HOSPITALS tab of the Google Sheet than to add them one at a time here.</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Hospital ID</th><th>Name</th><th>Address</th><th>Contact</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody id="hospitals-tbody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ MODAL: CLAIM CASE ============ -->
+<div class="modal-overlay" id="modal-claim">
+  <div class="modal">
+    <div class="modal-header"><h3 data-i18n="claimCaseTitle">Claim Case</h3><button class="modal-close" data-close="modal-claim">&times;</button></div>
+    <div class="modal-body">
+      <div class="readonly-box" id="claim-case-info"></div>
+      <div class="field"><label data-i18n="assignToWard">Assign to Ward</label> <span class="req">*</span><select id="claim-ward"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-claim" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="claim-confirm" data-i18n="claimCaseTitle">Claim Case</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CONFIRM CASE (Step 1) ============ -->
+<div class="modal-overlay" id="modal-confirmcase">
+  <div class="modal">
+    <div class="modal-header"><h3 data-i18n="confirmCaseTitle">Confirm Case</h3><button class="modal-close" data-close="modal-confirmcase">&times;</button></div>
+    <div class="modal-body">
+      <div class="readonly-box" id="cc-case-info"></div>
+      <details class="inv-section" id="cc-edit-details">
+        <summary data-i18n="editPatientDetails">Edit patient details (if the name or address is wrong or incomplete)</summary>
+        <div class="inv-section-body form-grid">
+          <div class="field"><label data-i18n="patientName">Patient Name</label><input type="text" id="cc-patientName"></div>
+          <div class="field"><label data-i18n="age">Age</label><input type="number" id="cc-age" min="0" max="120"></div>
+          <div class="field"><label data-i18n="gender">Gender</label>
+            <select id="cc-gender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
+          </div>
+          <div class="field"><label data-i18n="mobile">Mobile</label><input type="text" id="cc-mobile"></div>
+          <div class="field full"><label data-i18n="address">Address</label><textarea id="cc-address"></textarea></div>
+        </div>
+      </details>
+      <div class="form-grid">
+        <div class="field full" id="cc-ward-wrap" style="margin-bottom:12px;">
+          <label data-i18n="ward">Ward</label>
+          <select id="cc-ward"></select>
+          <div class="footnote" data-i18n="wardChangeHint">Change the ward only if the patient lives in a different ward. The case will be transferred straight to that ward.</div>
+        </div>
+        <div id="cc-transfer-notice" style="display:none;background:#fdf3e0;border:1px solid #f1d9a8;color:#8a5a0b;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13px;"></div>
+        <div class="field full"><label data-i18n="caseStatus">Case Status</label> <span class="req">*</span>
+          <select id="cc-status">
+            <option value="" data-i18n="select">Select</option>
+            <option value="Case Confirmed" data-i18n="statusCaseConfirmed">Case Confirmed</option>
+            <option value="Patient Not Found" data-i18n="statusPatientNotFound">Patient Not Found</option>
+            <option value="Out Of City" data-i18n="statusOutOfCity">Out Of City</option>
+            <option value="Wrong Number" data-i18n="statusWrongNumber">Wrong Number</option>
+            <option value="Duplicate Case" data-i18n="statusDuplicateCase">Duplicate Case</option>
+          </select>
+        </div>
+        <div class="field full" id="cc-area-wrap" style="display:none;position:relative;">
+          <label data-i18n="areaSociety">Area / Society</label>
+          <input type="text" id="cc-area" autocomplete="off" data-i18n-placeholder="areaPlaceholder" placeholder="Type to search or add area / society">
+          <div id="cc-area-list" class="area-suggest" style="display:none;"></div>
+        </div>
+        <div class="field full"><label data-i18n="healthCentre">Health Centre</label><select id="cc-healthCentre"><option value="">Select</option></select></div>
+        <div class="field full"><label data-i18n="remarks">Remarks</label><textarea id="cc-remarks"></textarea></div>
+      </div>
+      <div class="footnote" data-i18n="confirmCaseFootnote">Choosing "Case Confirmed" will unlock the full field investigation form as a next step. Any other status closes this case immediately.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-confirmcase" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="cc-save" data-i18n="confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: FIELD INVESTIGATION (Step 2 - digitized paper form) ============ -->
+<div class="modal-overlay" id="modal-investigation">
+  <div class="modal" style="max-width:760px;">
+    <div class="modal-header">
+      <h3 data-i18n="caseInvestigation">Case Investigation</h3>
+      <button class="modal-close" data-close="modal-investigation">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="readonly-box" id="inv-case-info"></div>
+      <div class="footnote" style="margin:-2px 0 12px;" data-i18n="invOnlyDateRequired">Only <strong>Investigation Date</strong> is required. Fill in whatever else you have on hand \u2014 you can always reopen this and add more later.</div>
+
+      <details class="inv-section" open>
+        <summary data-i18n="caseAndPatientDetails">Case &amp; Patient Details</summary>
+        <div class="inv-section-body form-grid">
+          <div class="field full"><label data-i18n="investigationDate">Investigation Date</label> <span class="req">*</span><input type="date" id="inv-date"></div>
+          <div class="field"><label data-i18n="familyMembers">Family Members</label><input type="number" id="inv-familyMembers" min="0"></div>
+          <div class="field"><label data-i18n="occupation">Occupation</label>
+            <select id="inv-occupation">
+              <option value="">Select</option>
+              <option>Student / સ્ટુડન્ટ</option>
+              <option>Housewife / ગૃહિણી</option>
+              <option>Employed / નોકરીયાત</option>
+              <option>Business / ધંધો</option>
+              <option>Retired / નિવૃત</option>
+              <option>Other / અન્ય</option>
+            </select>
+          </div>
+          <div class="field full"><label data-i18n="workAddress">Work / Occupation Address</label><input type="text" id="inv-occupationAddress"></div>
+        </div>
+      </details>
+
+      <details class="inv-section">
+        <summary data-i18n="illnessTravelEpi">Illness, Travel &amp; Epidemiology</summary>
+        <div class="inv-section-body form-grid">
+          <div class="field"><label data-i18n="feverOnsetDate">Fever Onset Date</label><input type="date" id="inv-feverStartDate"></div>
+          <div class="field"><label data-i18n="otherSymptoms">Other Symptoms</label><input type="text" id="inv-otherSymptoms"></div>
+          <div class="field full"><label data-i18n="hospitalTreatmentTaken">Hospital (treatment taken)</label><input type="text" id="inv-treatmentHospitalAddress" list="hospital-datalist" data-i18n-placeholder="typeToSearch" placeholder="Type to search or select"></div>
+          <div class="field"><label data-i18n="currentLocation">Current Location</label>
+            <select id="inv-currentLocation"><option value="">Select</option><option>Home / ઘરે</option><option>Hospital / હોસ્પિટલમાં</option><option>Other / અન્ય</option></select>
+          </div>
+          <div class="field" id="inv-currentLocationAddress-wrap" style="display:none;"><label data-i18n="ifOtherAddress">If Other, Address</label><input type="text" id="inv-currentLocationAddress"></div>
+          <div class="field"><label data-i18n="traveledLast15Days">Traveled outside in last 15 days?</label>
+            <select id="inv-travelHistory"><option value="false">No / ના</option><option value="true">Yes / હા</option></select>
+          </div>
+          <div class="field" id="inv-travelDate-wrap" style="display:none;"><label data-i18n="travelDate">Travel Date</label><input type="date" id="inv-travelDate"></div>
+          <div class="field full" id="inv-travelPlace-wrap" style="display:none;"><label data-i18n="travelPlace">Travel Place</label><input type="text" id="inv-travelPlace"></div>
+          <div class="field"><label data-i18n="cameForTreatment">Came from outside for treatment?</label>
+            <select id="inv-travelForTreatment"><option value="false">No / ના</option><option value="true">Yes / હા</option></select>
+          </div>
+          <div class="field" id="inv-travelTreatmentDate-wrap" style="display:none;"><label data-i18n="date">Date</label><input type="date" id="inv-travelTreatmentDate"></div>
+          <div class="field full" id="inv-travelTreatmentPlace-wrap" style="display:none;"><label data-i18n="fromPlace">From Place</label><input type="text" id="inv-travelTreatmentPlace"></div>
+          <div class="field full"><label data-i18n="similarIllnessNearby">Similar illness nearby/in household</label><textarea id="inv-nearbyIllnessDetails"></textarea></div>
+          <div class="field full"><label data-i18n="rtpcrDetails">RT-PCR Study Details</label><input type="text" id="inv-rtpcrDetails"></div>
+        </div>
+      </details>
+
+      <details class="inv-section">
+        <summary data-i18n="fieldWorkDone">Field Work Done</summary>
+        <div class="inv-section-body">
+          <div class="field full" style="margin-bottom:12px;"><label data-i18n="fieldWorkers">Field Workers (SFW / FW / Volunteer names)</label><input type="text" id="inv-fieldWorkers"></div>
+
+          <div class="table-wrap" style="margin-bottom:12px;">
+            <table>
+              <thead><tr><th data-i18n="survey">Survey</th><th data-i18n="surveyed">Surveyed</th><th data-i18n="positive">Positive</th></tr></thead>
+              <tbody>
+                <tr><td data-i18n="indoorHouses">Indoor Houses / ઈન્ડોર</td><td><input type="number" id="inv-indoorSurveyed" min="0" style="width:80px;"></td><td><input type="number" id="inv-indoorPositive" min="0" style="width:80px;"></td></tr>
+                <tr><td data-i18n="containers">Containers / પાત્રો</td><td><input type="number" id="inv-containersSurveyed" min="0" style="width:80px;"></td><td><input type="number" id="inv-containersPositive" min="0" style="width:80px;"></td></tr>
+                <tr><td data-i18n="pera">Pera / પેરા</td><td><input type="number" id="inv-peraSurveyed" min="0" style="width:80px;"></td><td><input type="number" id="inv-peraPositive" min="0" style="width:80px;"></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="inv-mini-grid" style="margin-bottom:12px;">
+            <div class="field"><label data-i18n="foggingSurveyed">Fogging Surveyed</label><input type="number" id="inv-foggingSurveyed" min="0"></div>
+            <div class="field"><label data-i18n="foggingDone">Fogging Done</label><input type="number" id="inv-foggingDone" min="0"></div>
+            <div class="field"><label data-i18n="machinesUsed">Machines Used</label><input type="number" id="inv-foggingMachines" min="0"></div>
+          </div>
+
+          <div class="inv-mini-grid">
+            <div class="field"><label data-i18n="noticesIssued">Notices Issued</label><input type="number" id="inv-noticeCount" min="0"></div>
+            <div class="field"><label data-i18n="fineAmount">Fine Amount</label><input type="number" id="inv-fineAmount" min="0"></div>
+            <div class="field"><label data-i18n="bloodSlides">Blood Slides</label><input type="number" id="inv-bloodSlideCount" min="0"></div>
+            <div class="field"><label data-i18n="other">Other</label><input type="number" id="inv-otherCount" min="0"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="inv-section">
+        <summary data-i18n="remarksInformantFollowup">Remarks, Informant &amp; Follow-up</summary>
+        <div class="inv-section-body form-grid">
+          <div class="field full"><label data-i18n="specialRemarks">Special Remarks</label><textarea id="inv-specialRemarks"></textarea></div>
+          <div class="field"><label data-i18n="informantName">Informant Name</label><input type="text" id="inv-informantName"></div>
+          <div class="field"><label data-i18n="relationToPatient">Relation to Patient</label><input type="text" id="inv-informantRelation"></div>
+          <div class="field"><label data-i18n="followupRequired">Follow-up Required</label>
+            <select id="inv-followup"><option value="false">No</option><option value="true">Yes</option></select>
+          </div>
+          <div class="field" id="inv-followupDate-wrap" style="display:none;"><label data-i18n="followupDate">Follow-up Date</label><input type="date" id="inv-followupDate"></div>
+          <div class="field full"><label data-i18n="generalRemarks">General Remarks</label><textarea id="inv-remarks"></textarea></div>
+        </div>
+      </details>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-investigation" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="inv-save" data-i18n="saveInvestigation">Save Investigation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: USER FORM ============ -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-header"><h3 id="user-modal-title">Add User</h3><button class="modal-close" data-close="modal-user">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="usr-userId">
+      <div class="form-grid">
+        <div class="field"><label>Employee Name <span class="req">*</span></label><input type="text" id="usr-employeeName"></div>
+        <div class="field"><label>Gmail (optional, contact only)</label><input type="email" id="usr-gmail"></div>
+        <div class="field"><label>Mobile</label><input type="text" id="usr-mobile"></div>
+        <div class="field"><label>Role <span class="req">*</span></label>
+          <select id="usr-role"><option value="">Select</option><option>Admin</option><option>Malaria Inspector</option><option>Supervisor</option></select>
+        </div>
+        <div class="field" id="usr-pin-wrap">
+          <label>PIN <span class="req" id="usr-pin-required">*</span></label>
+          <input type="text" id="usr-pin" inputmode="numeric" maxlength="6" placeholder="4-6 digits" autocomplete="off">
+          <div class="footnote" id="usr-pin-hint">Tell this person their PIN so they can log in.</div>
+        </div>
+        <div class="field full" id="usr-ward-wrap-multi" style="display:none;">
+          <label>Assigned Ward(s) <span class="req">*</span></label>
+          <div id="usr-ward-checkboxes" style="display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 11px;border:1px solid var(--border);border-radius:7px;background:#fff;"></div>
+          <div class="footnote">Select every ward this person covers. A Supervisor typically covers one ward; a Malaria Inspector may cover several (a zone). More than one person can be assigned to the same ward.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-user">Cancel</button>
+      <button class="btn btn-primary" id="usr-save">Save User</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: WARD FORM ============ -->
+<div class="modal-overlay" id="modal-ward">
+  <div class="modal">
+    <div class="modal-header"><h3 id="ward-modal-title">Add Ward</h3><button class="modal-close" data-close="modal-ward">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="wd-wardId">
+      <div class="form-grid">
+        <div class="field"><label>Ward Name <span class="req">*</span></label><input type="text" id="wd-wardName"></div>
+        <div class="field"><label>Zone</label><input type="text" id="wd-zone"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-ward">Cancel</button>
+      <button class="btn btn-primary" id="wd-save">Save Ward</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: DISEASE FORM ============ -->
+<div class="modal-overlay" id="modal-disease">
+  <div class="modal">
+    <div class="modal-header"><h3 id="disease-modal-title">Add Disease</h3><button class="modal-close" data-close="modal-disease">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ds-diseaseId">
+      <div class="form-grid">
+        <div class="field"><label>Disease Name <span class="req">*</span></label><input type="text" id="ds-diseaseName"></div>
+        <div class="field"><label>Disease Code <span class="req">*</span></label><input type="text" id="ds-diseaseCode"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-disease">Cancel</button>
+      <button class="btn btn-primary" id="ds-save">Save Disease</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: HEALTH CENTRE FORM ============ -->
+<div class="modal-overlay" id="modal-hc">
+  <div class="modal">
+    <div class="modal-header"><h3 id="hc-modal-title">Add Health Centre</h3><button class="modal-close" data-close="modal-hc">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="hc-healthCentreId">
+      <div class="form-grid">
+        <div class="field"><label>Name <span class="req">*</span></label><input type="text" id="hc-healthCentreName"></div>
+        <div class="field"><label>Ward <span class="req">*</span></label><select id="hc-ward"></select></div>
+        <div class="field full"><label>Address</label><input type="text" id="hc-address"></div>
+        <div class="field"><label>Contact</label><input type="text" id="hc-contact"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-hc">Cancel</button>
+      <button class="btn btn-primary" id="hc-save">Save Health Centre</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: HOSPITAL FORM ============ -->
+<div class="modal-overlay" id="modal-hospital">
+  <div class="modal">
+    <div class="modal-header"><h3 id="hospital-modal-title">Add Hospital</h3><button class="modal-close" data-close="modal-hospital">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="hos-hospitalId">
+      <div class="form-grid">
+        <div class="field full"><label>Hospital / Lab Name <span class="req">*</span></label><input type="text" id="hos-hospitalName"></div>
+        <div class="field full"><label>Address</label><input type="text" id="hos-address"></div>
+        <div class="field"><label>Contact</label><input type="text" id="hos-contact"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-hospital">Cancel</button>
+      <button class="btn btn-primary" id="hos-save">Save Hospital</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CASE DETAIL VIEW (unknown case) ============ -->
+
+<!-- ============ MODAL: EDIT CASE (Admin, from Unknown Cases) ============ -->
+<div class="modal-overlay" id="modal-editcase">
+  <div class="modal" style="max-width:760px;">
+    <div class="modal-header"><h3>Edit Case</h3><button class="modal-close" data-close="modal-editcase">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ec-caseId">
+      <div class="form-grid">
+        <div class="field"><label>Case ID</label><input type="text" id="ec-caseIdDisplay" disabled></div>
+        <div class="field"><label>Reporting Date <span class="req">*</span></label><input type="date" id="ec-reportingDate" required></div>
+        <div class="field"><label>Patient Name <span class="req">*</span></label><input type="text" id="ec-patientName" required></div>
+        <div class="field"><label>Age <span class="req">*</span></label><input type="number" id="ec-age" min="0" max="120" required></div>
+        <div class="field"><label>Gender <span class="req">*</span></label>
+          <select id="ec-gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+        </div>
+        <div class="field"><label>Disease <span class="req">*</span></label><select id="ec-disease" required></select></div>
+        <div class="field"><label>Mobile Number <span class="req">*</span></label><input type="text" id="ec-mobile" required></div>
+        <div class="field full"><label>Address <span class="req">*</span></label><textarea id="ec-address" required></textarea></div>
+        <div class="field"><label>Ward (leave blank to keep as Unknown)</label><select id="ec-ward"><option value="">Unknown / Not yet determined</option></select></div>
+        <div class="field"><label>Health Centre</label><select id="ec-healthCentre"><option value="">Select ward first, or choose any</option></select></div>
+        <div class="field"><label>Reporting Hospital / Laboratory</label>
+          <input type="text" id="ec-hospitalLab" list="hospital-datalist" placeholder="Type to search or select">
+        </div>
+        <div class="field"><label>Report Date</label><input type="date" id="ec-reportDate"></div>
+        <div class="field"><label>Test Type</label><select id="ec-testType"><option value="">Select Disease first</option></select></div>
+        <div class="field"><label>Case Source</label>
+          <select id="ec-caseSource"><option value="">Select</option><option>Hospital</option><option>Laboratory</option><option>Field Survey</option><option>Community Report</option><option>IHIP</option><option>Other</option></select>
+        </div>
+        <div class="field full"><label>Remarks</label><textarea id="ec-remarks"></textarea></div>
+      </div>
+      <div class="footnote">Setting a Ward here (while the case is still Unknown) moves it out of the Unknown Cases pool, the same as a Supervisor claiming it.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-editcase">Cancel</button>
+      <button class="btn btn-primary" id="ec-save">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ADD / EDIT HOSPITAL-LAB ============ -->
+<div class="modal-overlay" id="modal-lab">
+  <div class="modal">
+    <div class="modal-header"><h3 id="lab-modal-title">Add Hospital / Lab</h3><button class="modal-close" data-close="modal-lab">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="lab-userId">
+      <div class="form-grid">
+        <div class="field full"><label data-i18n="labName">Hospital / Lab Name</label><input type="text" id="lab-name" autocomplete="off"></div>
+        <div class="field full"><label data-i18n="labUserIdOpt">User ID (optional)</label><input type="text" id="lab-newUserId" autocomplete="off" maxlength="20" placeholder="e.g. ISHALAB">
+          <div class="footnote" data-i18n="labUserIdHint">A short ID the lab will use to log in.</div></div>
+        <div class="field"><label data-i18n="labType">Type</label>
+          <select id="lab-type"><option value="Hospital">Hospital</option><option value="Laboratory">Laboratory</option></select>
+        </div>
+        <div class="field"><label data-i18n="labContact">Contact Mobile</label><input type="text" id="lab-mobile" autocomplete="off"></div>
+        <div class="field full"><label data-i18n="pin">PIN</label>
+          <div style="display:flex;gap:8px;"><input type="text" id="lab-pin" autocomplete="off" placeholder="4-6 digits" style="flex:1;"><button type="button" class="btn btn-secondary btn-sm" id="lab-genpin" data-i18n="labGenerate">Generate</button></div>
+        </div>
+      </div>
+      <div class="footnote" id="lab-pin-note"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-lab" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="lab-save" data-i18n="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: LOGIN DETAILS TO SHARE ============ -->
+<div class="modal-overlay" id="modal-labcred">
+  <div class="modal">
+    <div class="modal-header"><h3 data-i18n="labLoginDetails">Login details</h3><button class="modal-close" data-close="modal-labcred">&times;</button></div>
+    <div class="modal-body">
+      <div class="readonly-box">
+        <div class="row"><span data-i18n="labName">Hospital / Lab Name</span><span id="labcred-name"></span></div>
+        <div class="row"><span data-i18n="labUserId">User ID</span><span id="labcred-userId"></span></div>
+        <div class="row"><span data-i18n="pin">PIN</span><span id="labcred-pin"></span></div>
+      </div>
+      <div class="footnote" data-i18n="labShareNote">Share these with the Hospital / Lab.</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" data-close="modal-labcred" data-i18n="confirm">OK</button></div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CASES SUBMITTED BY A HOSPITAL-LAB ============ -->
+<div class="modal-overlay" id="modal-labcases">
+  <div class="modal" style="max-width:820px;">
+    <div class="modal-header"><h3 id="labcases-modal-title">Cases</h3><button class="modal-close" data-close="modal-labcases">&times;</button></div>
+    <div class="modal-body">
+      <div class="table-wrap"><table>
+        <thead><tr><th data-i18n="caseId">Case ID</th><th data-i18n="date">Date</th><th data-i18n="patient">Patient</th><th data-i18n="disease">Disease</th><th data-i18n="ward">Ward</th><th data-i18n="status">Status</th></tr></thead>
+        <tbody id="labcases-modal-tbody"></tbody>
+      </table></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-close="modal-labcases" data-i18n="cancel">Close</button></div>
+  </div>
+</div>
+
+<!-- ============ MODAL: RENAME / MERGE AREA (Admin) ============ -->
+<div class="modal-overlay" id="modal-area">
+  <div class="modal">
+    <div class="modal-header"><h3>Rename / Merge Area</h3><button class="modal-close" data-close="modal-area">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ar-areaId">
+      <div class="readonly-box" id="ar-info"></div>
+      <div class="field full"><label>New name</label><input type="text" id="ar-newName" autocomplete="off"></div>
+      <div class="footnote">If an area with this name already exists in the same ward, the two are merged: all cases move to the existing area and this duplicate is deactivated.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-area">Cancel</button>
+      <button class="btn btn-primary" id="ar-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CHANGE PIN (self-service) ============ -->
+<div class="modal-overlay" id="modal-changepin">
+  <div class="modal">
+    <div class="modal-header"><h3 data-i18n="changePin">Change PIN</h3><button class="modal-close" data-close="modal-changepin">&times;</button></div>
+    <div class="modal-body">
+      <div class="field full" style="margin-bottom:12px;">
+        <label data-i18n="currentPin">Current PIN</label>
+        <input type="password" id="cp-currentPin" autocomplete="off">
+      </div>
+      <div class="field full" style="margin-bottom:12px;">
+        <label data-i18n="newPin">New PIN (4-6 digits)</label>
+        <input type="password" id="cp-newPin" autocomplete="off">
+      </div>
+      <div class="field full">
+        <label data-i18n="confirmNewPin">Confirm New PIN</label>
+        <input type="password" id="cp-confirmPin" autocomplete="off">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-changepin" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="cp-save" data-i18n="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
