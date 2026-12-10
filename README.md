@@ -7,7 +7,7 @@ Your old Google link keeps working too - it is a safe fallback.
 ## Part A - update the Google side (once)
 1. In the Apps Script editor, replace the project files with the ones from **RMC-SCSS.zip** (all of them).
 2. Deploy -> Manage deployments -> pencil -> **New version** -> Deploy. (Same address as before.)
-3. Open your usual Google link. The header should show **(v33-2026-12-09-mobileux)**. Log in once to check.
+3. Open your usual Google link. The header should show **(v34-2026-12-10-useredit)**. Log in once to check.
    The website cannot work until this step is done.
 
 ## Part B - put the website on GitHub (free)

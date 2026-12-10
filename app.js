@@ -15,7 +15,7 @@ var STATE = {
   lang: 'en'
 };
 
-var APP_BUILD = 'v33-2026-12-09-mobileux';
+var APP_BUILD = 'v34-2026-12-10-useredit';
 console.log('RMC-SCSS build:', APP_BUILD);
 
 /* ============================================================
@@ -1530,7 +1530,7 @@ document.getElementById('btn-add-user').addEventListener('click', function () {
   openModal('modal-user');
 });
 function editUser(userId) {
-  var u = USERS_CACHE.find(function (x) { return x.User_ID === userId; });
+  var u = USERS_CACHE.find(function (x) { return String(x.User_ID) === String(userId); });
   if (!u) return;
   document.getElementById('user-modal-title').textContent = 'Edit User';
   document.getElementById('usr-userId').value = u.User_ID;
@@ -2001,7 +2001,7 @@ function renderLabsTable() {
 document.getElementById('lab-search').addEventListener('input', renderLabsTable);
 
 function openLabModal(userId) {
-  var lab = userId ? LABS_CACHE.find(function (l) { return l.userId === userId; }) : null;
+  var lab = userId ? LABS_CACHE.find(function (l) { return String(l.userId) === String(userId); }) : null;
   document.getElementById('lab-userId').value = lab ? lab.userId : '';
   document.getElementById('lab-modal-title').textContent = lab ? t('labModalEdit') : t('labModalAdd');
   document.getElementById('lab-name').value = lab ? lab.name : '';
@@ -2043,7 +2043,7 @@ function toggleLabActive(userId, makeActive) {
   }).catch(function (err) { hideLoader(); toast('error', errMsg(err)); });
 }
 function openLabCases(userId) {
-  var lab = LABS_CACHE.find(function (l) { return l.userId === userId; });
+  var lab = LABS_CACHE.find(function (l) { return String(l.userId) === String(userId); });
   showLoader('Loading...');
   callServer('getLabCases', userId).then(function (rows) {
     hideLoader();
