@@ -1,6 +1,6 @@
 /* RMC-SCSS service worker: keeps the app shell so the page opens even with a poor connection.
    It never touches calls to the server, and always prefers the newest files when online. */
-var CACHE = 'rmc-scss-shell-v32-2026-11-22-fast';
+var CACHE = 'rmc-scss-shell-v33-2026-12-09-mobileux';
 var SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

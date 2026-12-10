@@ -15,7 +15,7 @@ var STATE = {
   lang: 'en'
 };
 
-var APP_BUILD = 'v32-2026-11-22-fast';
+var APP_BUILD = 'v33-2026-12-09-mobileux';
 console.log('RMC-SCSS build:', APP_BUILD);
 
 /* ============================================================
@@ -126,6 +126,22 @@ var I18N = {
     labDateFuture: 'The report / test date cannot be in the future.',
     sex: 'Sex',
     hospital: 'Hospital',
+    tabHome: 'Home',
+    tabNew: 'New Case',
+    tabUnknown: 'Unknown',
+    tabPending: 'Pending',
+    tabInvest: 'Investigate',
+    tabCompleted: 'Completed',
+    tabDashboard: 'Dashboard',
+    tabReports: 'Reports',
+    tabLabs: 'Labs',
+    tabSettings: 'Settings',
+    tabContact: 'Contact',
+    tabMyCases: 'My Cases',
+    tabSubmit: 'Submit',
+    tabMore: 'More',
+    wardsWord: 'wards',
+    aboutBody: "This system digitizes reporting, assignment, investigation and monitoring of vector-borne disease cases (Dengue, Malaria, Chikungunya) for Rajkot Municipal Corporation's Urban Malaria Scheme. Use the tabs to move between sections.",
     installApp: 'Install app on this phone',
     installIosHint: 'iPhone: tap the Share button, then "Add to Home Screen".',
     areaSociety: 'Area / Society', areaPlaceholder: 'Type to search or add area / society',
@@ -246,6 +262,22 @@ var I18N = {
     labDateFuture: 'રિપોર્ટ / ટેસ્ટ તારીખ ભવિષ્યની ન હોઈ શકે.',
     sex: 'જાતિ',
     hospital: 'હોસ્પિટલ',
+    tabHome: 'હોમ',
+    tabNew: 'નવો કેસ',
+    tabUnknown: 'અજ્ઞાત',
+    tabPending: 'પેન્ડિંગ',
+    tabInvest: 'તપાસ',
+    tabCompleted: 'પૂર્ણ',
+    tabDashboard: 'ડેશબોર્ડ',
+    tabReports: 'રિપોર્ટ',
+    tabLabs: 'લેબ',
+    tabSettings: 'સેટિંગ',
+    tabContact: 'સંપર્ક',
+    tabMyCases: 'મારા કેસ',
+    tabSubmit: 'નોંધાવો',
+    tabMore: 'વધુ',
+    wardsWord: 'વોર્ડ',
+    aboutBody: 'આ સિસ્ટમ રાજકોટ મહાનગરપાલિકાની અર્બન મલેરિયા સ્કીમ માટે વાહકજન્ય રોગો (ડેન્ગ્યુ, મેલેરિયા, ચિકનગુનિયા) ના કેસની નોંધણી, સોંપણી, ઈન્વેસ્ટીગેશન અને દેખરેખનું ડિજિટલ સ્વરૂપ છે. વિભાગો વચ્ચે જવા માટે ટેબનો ઉપયોગ કરો.',
     installApp: 'આ ફોનમાં એપ ઇન્સ્ટોલ કરો',
     installIosHint: 'iPhone: શેર બટન દબાવો, પછી "Add to Home Screen" દબાવો.',
     areaSociety: 'વિસ્તાર / સોસાયટી', areaPlaceholder: 'વિસ્તાર / સોસાયટી શોધો અથવા ઉમેરો',
@@ -466,7 +498,7 @@ function bootShell() {
   if (buildTag) buildTag.textContent = '(' + APP_BUILD + ')';
 
   var u = STATE.user;
-  var wardDisplay = u.ward ? ('• ' + u.ward.split(',').map(function (w) { return w.trim(); }).join(', ')) : '';
+  var wardDisplay = wardSummary_(u) ? ('• ' + wardSummary_(u)) : '';
   document.getElementById('hdr-username').textContent = u.name;
   document.getElementById('hdr-role').textContent = u.role;
   document.getElementById('hdr-ward').textContent = wardDisplay;
@@ -543,6 +575,7 @@ function buildNav() {
   });
   document.getElementById('pending-title').textContent = (STATE.user.role === 'Admin') ? t('navCases') : t('navMyPending');
   document.getElementById('pending-sub').textContent = (STATE.user.role === 'Admin') ? 'Ward-wise pending overview and case list' : 'Claimed cases awaiting Confirm Case';
+  buildBottomNav_(items);
 }
 
 function showPage(pageId) {
@@ -554,6 +587,7 @@ function showPage(pageId) {
   target.classList.add('active');
   var navBtn = document.querySelector('#mainnav button[data-page="' + pageId + '"]');
   if (navBtn) navBtn.classList.add('active');
+  syncBottomNav_(pageId);
 
   var loaders = {
     home: loadHome, newcase: null, unknown: loadUnknownCases, pending: loadPendingCases,
@@ -1312,7 +1346,7 @@ document.getElementById('inv-save').addEventListener('click', function () {
    ============================================================ */
 function loadDashboard() {
   showLoader('Loading dashboard...');
-  document.getElementById('dashboard-sub').textContent = (STATE.user.role === 'Admin') ? 'City-wide statistics' : 'Statistics for ' + STATE.user.ward;
+  document.getElementById('dashboard-sub').textContent = (STATE.user.role === 'Admin') ? 'City-wide statistics' : 'Statistics for ' + wardSummary_(STATE.user);
   callServer('getDashboardStats', {}).then(function (stats) {
     hideLoader();
     document.getElementById('dashboard-cards').innerHTML = [
@@ -2161,6 +2195,96 @@ function labReportDateError_(v) {
   if (v < localIso_(min)) return t('labDateTooOld').replace('{days}', n);
   return '';
 }
+
+/* ============================================================
+   PHONE EXPERIENCE: bottom tabs (colour-coded), "More" sheet, profile menu
+   ============================================================ */
+var TAB_ICONS = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+  file: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/>',
+  hospital: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M12 9v8M8 13h8"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>'
+};
+var TAB_META = {
+  home: ['home', '#123a63', 'tabHome'], newcase: ['plus', '#0e7c86', 'tabNew'], unknown: ['alert', '#e08e0b', 'tabUnknown'],
+  pending: ['clock', '#c0392b', 'tabPending'], myinvestigation: ['clipboard', '#0e7c86', 'tabInvest'], completed: ['check', '#1f8a4c', 'tabCompleted'],
+  dashboard: ['chart', '#2f6fed', 'tabDashboard'], reports: ['file', '#6b46c1', 'tabReports'], labs: ['hospital', '#0b7285', 'tabLabs'],
+  settings: ['gear', '#5b6b7f', 'tabSettings'], contact: ['mail', '#5b6b7f', 'tabContact'], labcases: ['list', '#1f8a4c', 'tabMyCases'], labnew: ['plus', '#0e7c86', 'tabSubmit']
+};
+var TAB_PRIMARY = {
+  'Admin': ['home', 'newcase', 'unknown', 'pending'], 'Malaria Inspector': ['home', 'unknown', 'pending', 'myinvestigation'],
+  'Supervisor': ['home', 'unknown', 'pending', 'myinvestigation'], 'Hospital/Lab': ['labcases', 'labnew', 'contact']
+};
+var MORE_PAGES_ = [];
+function tabSvg_(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[name] || '') + '</svg>'; }
+function tabStyle_(color) { return '--tab:' + color + ';--tabbg:' + color + '1a;'; }
+function setMoreOpen_(open) { var s = document.getElementById('more-sheet'); if (s) s.classList.toggle('open', !!open); }
+function buildBottomNav_(items) {
+  var bar = document.getElementById('bottomnav'), list = document.getElementById('more-list');
+  if (!bar || !list) return;
+  var keys = items.map(function (i) { return i[0]; });
+  var primary = (TAB_PRIMARY[STATE.user.role] || TAB_PRIMARY.Supervisor).filter(function (k) { return keys.indexOf(k) > -1; });
+  var rest = items.filter(function (i) { return primary.indexOf(i[0]) === -1; });
+  MORE_PAGES_ = rest.map(function (i) { return i[0]; });
+  bar.innerHTML = '';
+  primary.forEach(function (k) {
+    var meta = TAB_META[k] || ['list', '#5b6b7f', k], b = document.createElement('button');
+    b.dataset.page = k; b.setAttribute('style', tabStyle_(meta[1]));
+    b.innerHTML = tabSvg_(meta[0]) + '<span>' + esc(t(meta[2])) + '</span>';
+    b.onclick = function () { showPage(k); };
+    bar.appendChild(b);
+  });
+  list.innerHTML = '';
+  if (rest.length) {
+    var more = document.createElement('button');
+    more.dataset.page = '__more'; more.setAttribute('style', tabStyle_('#5b6b7f'));
+    more.innerHTML = tabSvg_('more') + '<span>' + esc(t('tabMore')) + '</span>';
+    more.onclick = function () { setMoreOpen_(true); };
+    bar.appendChild(more);
+    rest.forEach(function (i) {
+      var meta = TAB_META[i[0]] || ['list', '#5b6b7f', i[1]], b = document.createElement('button');
+      b.dataset.page = i[0]; b.setAttribute('style', tabStyle_(meta[1]));
+      b.innerHTML = '<span class="ico">' + tabSvg_(meta[0]) + '</span><span>' + esc(t(i[1])) + '</span>';
+      b.onclick = function () { setMoreOpen_(false); showPage(i[0]); };
+      list.appendChild(b);
+    });
+  }
+}
+function syncBottomNav_(pageId) {
+  var bar = document.getElementById('bottomnav'); if (!bar) return;
+  setMoreOpen_(false);
+  var hit = false;
+  bar.querySelectorAll('button').forEach(function (b) { var on = b.dataset.page === pageId; b.classList.toggle('active', on); if (on) hit = true; });
+  var more = bar.querySelector('button[data-page="__more"]');
+  if (more && !hit && MORE_PAGES_.indexOf(pageId) > -1) more.classList.add('active');
+  document.querySelectorAll('#more-list button').forEach(function (b) { b.classList.toggle('active', b.dataset.page === pageId); });
+  if (window.matchMedia && window.matchMedia('(max-width:720px)').matches) window.scrollTo(0, 0);
+}
+/** "Ward-01, Ward-02" for a few wards, "18 wards" when there are many (keeps the header and Home tidy). */
+function wardSummary_(u) {
+  var list = (u.wards && u.wards.length) ? u.wards : (u.ward ? String(u.ward).split(',').map(function (w) { return w.trim(); }).filter(Boolean) : []);
+  return list.length > 4 ? (list.length + ' ' + t('wardsWord')) : list.join(', ');
+}
+document.getElementById('more-sheet').addEventListener('click', function (e) { if (e.target.classList.contains('more-backdrop')) setMoreOpen_(false); });
+document.getElementById('hdr-avatar').addEventListener('click', function (e) {
+  if (window.matchMedia && window.matchMedia('(max-width:720px)').matches) { e.stopPropagation(); document.getElementById('user-menu').classList.toggle('open'); }
+});
+document.addEventListener('click', function (e) {
+  var m = document.getElementById('user-menu');
+  if (m && m.classList.contains('open') && !m.contains(e.target)) m.classList.remove('open');
+});
+['btn-changepin', 'btn-logout'].forEach(function (id) {
+  document.getElementById(id).addEventListener('click', function () { document.getElementById('user-menu').classList.remove('open'); });
+});
 
 
 /* ============================================================

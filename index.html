@@ -70,21 +70,27 @@
         </div>
       </div>
       <div class="userbox">
-        <div class="lang-toggle" style="display:flex;gap:4px;">
-          <button class="lang-btn lang-btn-header" data-lang="en" onclick="setLanguage('en')">EN</button>
-          <button class="lang-btn lang-btn-header" data-lang="gu" onclick="setLanguage('gu')">ગુ</button>
-        </div>
-        <div class="who">
-          <div class="name" id="hdr-username">-</div>
-          <div class="meta"><span id="hdr-role" class="badge-role">-</span> <span id="hdr-ward"></span></div>
+        <div class="user-menu" id="user-menu">
+          <div class="lang-toggle" style="display:flex;gap:4px;">
+            <button class="lang-btn lang-btn-header" data-lang="en" onclick="setLanguage('en')">EN</button>
+            <button class="lang-btn lang-btn-header" data-lang="gu" onclick="setLanguage('gu')">ગુ</button>
+          </div>
+          <div class="who">
+            <div class="name" id="hdr-username">-</div>
+            <div class="meta"><span id="hdr-role" class="badge-role">-</span> <span id="hdr-ward"></span></div>
+          </div>
+          <button class="btn-logout" id="btn-changepin" data-i18n="changePin" style="margin-right:6px;">Change PIN</button>
+          <button class="btn-logout" id="btn-logout" data-i18n="logOut">Log Out</button>
         </div>
         <div class="avatar" id="hdr-avatar">?</div>
-        <button class="btn-logout" id="btn-changepin" data-i18n="changePin" style="margin-right:6px;">Change PIN</button>
-        <button class="btn-logout" id="btn-logout" data-i18n="logOut">Log Out</button>
       </div>
     </header>
 
     <nav class="mainnav" id="mainnav"></nav>
+
+    <nav class="bottomnav" id="bottomnav"></nav>
+    <div class="more-sheet" id="more-sheet"><div class="more-backdrop"></div>
+      <div class="more-panel"><div class="more-title" data-i18n="tabMore">More</div><div id="more-list"></div></div></div>
 
     <main>
 
@@ -99,10 +105,10 @@
         <div class="cards-grid" id="home-cards"></div>
         <div class="panel">
           <h3 data-i18n="aboutTitle">About RMC-SCSS</h3>
-          <p style="color:var(--text-muted);font-size:13.5px;">
+          <p data-i18n="aboutBody" style="color:var(--text-muted);font-size:13.5px;">
             This system digitizes reporting, assignment, investigation and monitoring of vector-borne
             disease cases (Dengue, Malaria, Chikungunya) for Rajkot Municipal Corporation's Urban Malaria
-            Scheme. Use the navigation bar above to move between modules.
+            Scheme. Use the tabs to move between sections.
           </p>
         </div>
       </section>
