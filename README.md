@@ -7,7 +7,8 @@ Your old Google link keeps working too - it is a safe fallback.
 ## Part A - update the Google side (once)
 1. In the Apps Script editor, replace the project files with the ones from **RMC-SCSS.zip** (all of them).
 2. Deploy -> Manage deployments -> pencil -> **New version** -> Deploy. (Same address as before.)
-3. Open your usual Google link. The header should show **(v34-2026-12-10-useredit)**. Log in once to check.
+   (If you installed the previous release, no `setupDatabase` run is needed again - this release adds no new columns. If you are updating from an older version, run `setupDatabase` once: it only adds missing columns and never overwrites your data.)
+3. Open your usual Google link. The header should show **(v36-2026-12-12-wrongclaim)**. Log in once to check.
    The website cannot work until this step is done.
 
 ## Part B - put the website on GitHub (free)

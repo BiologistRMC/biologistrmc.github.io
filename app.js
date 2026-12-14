@@ -15,7 +15,7 @@ var STATE = {
   lang: 'en'
 };
 
-var APP_BUILD = 'v34-2026-12-10-useredit';
+var APP_BUILD = 'v36-2026-12-12-wrongclaim';
 console.log('RMC-SCSS build:', APP_BUILD);
 
 /* ============================================================
@@ -142,6 +142,32 @@ var I18N = {
     tabMore: 'More',
     wardsWord: 'wards',
     aboutBody: "This system digitizes reporting, assignment, investigation and monitoring of vector-borne disease cases (Dengue, Malaria, Chikungunya) for Rajkot Municipal Corporation's Urban Malaria Scheme. Use the tabs to move between sections.",
+    updateInvestigation: 'Update Investigation',
+    btnUpdate: 'Update',
+    invLastUpdated: 'Last updated as on {when}',
+    invLastUpdatedBy: 'Last updated as on {when} by {name}',
+    nfReason: 'Reason (patient not found)',
+    nfr_address: 'Incomplete address',
+    nfr_wrongMobile: 'Mobile number wrong',
+    nfr_noAnswer: 'Call not received',
+    nfr_switchedOff: 'Mobile switched off / not reachable',
+    nfr_locked: 'House locked / patient not at address',
+    nfr_shifted: 'Patient shifted - new address unknown',
+    nfr_other: 'Other (describe in Remarks)',
+    nfr_otherShort: 'Other',
+    nfReasonRequired: 'Please select the reason the patient could not be found.',
+    nfOtherNeedsRemarks: 'Please describe the reason in Remarks.',
+    outAddress: 'Out-of-city address',
+    outStay: 'Period of stay',
+    outStayPlaceholder: 'e.g. 15 Nov to 15 Dec, or since October',
+    outInfo: 'Other information',
+    outRequired: 'Please enter the out-of-city address and the period of stay.',
+    labReason: 'Reason',
+    wrongClaim: 'Wrong Claim',
+    wrongClaimTitle: 'Wrong Claim?',
+    wrongClaimText: 'This case will go back to Unknown Cases so the right ward can claim it. It will no longer be in your pending list.',
+    wrongClaimNote: 'Reason (optional)',
+    wrongClaimBtn: 'Send back to Unknown Cases',
     installApp: 'Install app on this phone',
     installIosHint: 'iPhone: tap the Share button, then "Add to Home Screen".',
     areaSociety: 'Area / Society', areaPlaceholder: 'Type to search or add area / society',
@@ -278,6 +304,32 @@ var I18N = {
     tabMore: 'વધુ',
     wardsWord: 'વોર્ડ',
     aboutBody: 'આ સિસ્ટમ રાજકોટ મહાનગરપાલિકાની અર્બન મલેરિયા સ્કીમ માટે વાહકજન્ય રોગો (ડેન્ગ્યુ, મેલેરિયા, ચિકનગુનિયા) ના કેસની નોંધણી, સોંપણી, ઈન્વેસ્ટીગેશન અને દેખરેખનું ડિજિટલ સ્વરૂપ છે. વિભાગો વચ્ચે જવા માટે ટેબનો ઉપયોગ કરો.',
+    updateInvestigation: 'ઈન્વેસ્ટીગેશન અપડેટ કરો',
+    btnUpdate: 'અપડેટ',
+    invLastUpdated: 'છેલ્લે અપડેટ થયું: {when}',
+    invLastUpdatedBy: 'છેલ્લે અપડેટ થયું: {when} — {name}',
+    nfReason: 'કારણ (દર્દી મળ્યા નહીં)',
+    nfr_address: 'અધૂરું સરનામું',
+    nfr_wrongMobile: 'મોબાઈલ નંબર ખોટો',
+    nfr_noAnswer: 'ફોન ઉપાડ્યો નહીં',
+    nfr_switchedOff: 'મોબાઈલ બંધ / પહોંચની બહાર',
+    nfr_locked: 'ઘર બંધ / દર્દી સરનામે નથી',
+    nfr_shifted: 'દર્દી બીજે રહેવા ગયા - નવું સરનામું ખબર નથી',
+    nfr_other: 'અન્ય (નોંધમાં કારણ લખો)',
+    nfr_otherShort: 'અન્ય',
+    nfReasonRequired: 'દર્દી કેમ મળ્યા નહીં તેનું કારણ પસંદ કરો.',
+    nfOtherNeedsRemarks: 'કૃપા કરીને નોંધ (Remarks) માં કારણ લખો.',
+    outAddress: 'શહેર બહારનું સરનામું',
+    outStay: 'રોકાણનો સમયગાળો',
+    outStayPlaceholder: 'દા.ત. ૧૫ નવે. થી ૧૫ ડિસે., અથવા ઓક્ટોબરથી',
+    outInfo: 'અન્ય માહિતી',
+    outRequired: 'શહેર બહારનું સરનામું અને રોકાણનો સમયગાળો લખો.',
+    labReason: 'કારણ',
+    wrongClaim: 'ખોટો ક્લેમ',
+    wrongClaimTitle: 'ખોટો ક્લેમ?',
+    wrongClaimText: 'આ કેસ "અજ્ઞાત કેસો" માં પાછો જશે, જેથી સાચા વોર્ડના સુપરવાઈઝર તેને ક્લેમ કરી શકે. તે તમારા પેન્ડિંગ કેસમાંથી નીકળી જશે.',
+    wrongClaimNote: 'કારણ (વૈકલ્પિક)',
+    wrongClaimBtn: 'અજ્ઞાત કેસોમાં પાછો મોકલો',
     installApp: 'આ ફોનમાં એપ ઇન્સ્ટોલ કરો',
     installIosHint: 'iPhone: શેર બટન દબાવો, પછી "Add to Home Screen" દબાવો.',
     areaSociety: 'વિસ્તાર / સોસાયટી', areaPlaceholder: 'વિસ્તાર / સોસાયટી શોધો અથવા ઉમેરો',
@@ -934,6 +986,9 @@ function renderPendingTable(rows) {
       actions.push('<button class="btn btn-sm btn-primary" onclick="openConfirmCaseModal(\'' + r.Case_ID + '\')">' + t('btnConfirmCase') + '</button>');
     }
     actions.push(callLink(r.Mobile));
+    if (STATE.user.role !== 'Admin') {
+      actions.push('<button class="btn btn-sm btn-wrongclaim" onclick="openWrongClaimModal(\'' + r.Case_ID + '\')">' + esc(t('wrongClaim')) + '</button>');
+    }
     return '<tr>' +
       '<td>' + esc(r.Case_ID) + '</td>' +
       '<td>' + esc(r.Patient_Name) + '</td>' +
@@ -1068,8 +1123,8 @@ function renderCompletedTable(rows) {
     return '<tr>' +
       '<td>' + esc(r.Case_ID) + '</td><td>' + esc(r.Patient_Name) + '</td><td>' + esc(r.Disease) + '</td>' +
       '<td>' + esc(r.Ward) + '</td><td>' + esc(r.Address) + '</td><td>' + esc(r.Health_Centre) + '</td>' +
-      '<td>' + statusPill(r.Case_Status) + '</td><td>' + fmtDate(r.Updated_At) + '</td>' +
-      '<td><button class="btn-icon" onclick="downloadInvestigationPdf(\'' + r.Case_ID + '\', this)">\uD83D\uDCC4 PDF</button></td></tr>';
+      '<td>' + statusPill(r.Case_Status) + closureNoteHtml_(r) + '</td><td>' + fmtDate(r.Updated_At) + '</td>' +
+      '<td><button class="btn-icon" onclick="downloadInvestigationPdf(\'' + r.Case_ID + '\', this)">\uD83D\uDCC4 PDF</button>' + updateButtonHtml_(r) + '</td></tr>';
   }).join('');
 }
 function downloadInvestigationPdf(caseId, btn) {
@@ -1105,7 +1160,7 @@ document.getElementById('completed-export').addEventListener('click', function (
     return matchQ && matchD && (!from || rDate >= from) && (!to || rDate <= to);
   });
   if (!rows.length) { toast('error', 'No completed cases to export with the current filters.'); return; }
-  var headers = ['Case_ID', 'Patient_Name', 'Age', 'Gender', 'Disease', 'Mobile', 'Address', 'Ward', 'Area', 'Health_Centre', 'Case_Status', 'Supervisor_Name', 'Reporting_Date', 'Updated_At'];
+  var headers = ['Case_ID', 'Patient_Name', 'Age', 'Gender', 'Disease', 'Mobile', 'Address', 'Ward', 'Area', 'Health_Centre', 'Case_Status', 'Closure_Reason', 'Out_City_Address', 'Out_City_Stay', 'Out_City_Info', 'Supervisor_Name', 'Reporting_Date', 'Updated_At'];
   var csv = headers.join(',') + '\n' + rows.map(function (r) {
     return headers.map(function (h) { return '"' + String(r[h] == null ? '' : r[h]).replace(/"/g, '""') + '"'; }).join(',');
   }).join('\n');
@@ -1164,6 +1219,7 @@ function openConfirmCaseModal(caseId) {
   document.getElementById('cc-address').value = c.Address || '';
   document.getElementById('cc-edit-details').open = false;
   CC_ORIG_WARD = c.Ward || '';
+  ['cc-nf-reason', 'cc-out-address', 'cc-out-stay', 'cc-out-info'].forEach(function (id) { document.getElementById(id).value = ''; });
   setHtml('cc-ward', wardOptionsAll_(CC_ORIG_WARD));
   document.getElementById('cc-ward').value = CC_ORIG_WARD;
   CC_WARD = c.Ward || '';
@@ -1233,11 +1289,12 @@ document.getElementById('inv-travelForTreatment').addEventListener('change', syn
 document.getElementById('inv-currentLocation').addEventListener('change', syncLocationFieldVisibility);
 document.getElementById('inv-followup').addEventListener('change', syncFollowUpFieldVisibility);
 
-function startInvestigationUi(caseId) {
+function startInvestigationUi(caseId, source) {
   showLoader('Opening investigation...');
   callServer('startInvestigation', caseId).then(function (res) {
     hideLoader();
     INV_CASE_ID = caseId;
+    INV_RETURN = source || 'myinv';
     var c = res.caseData, inv = res.investigation || {};
     document.getElementById('inv-case-info').innerHTML =
       infoRow('Case ID', c.Case_ID) + infoRow('Patient', c.Patient_Name) + infoRow('Age / Gender', c.Age + ' / ' + c.Gender) +
@@ -1289,6 +1346,7 @@ function startInvestigationUi(caseId) {
     syncFollowUpFieldVisibility();
     document.getElementById('inv-remarks').value = inv.Remarks || '';
 
+    setInvUpdateMode_(res);
     openModal('modal-investigation');
   }).catch(function (err) { hideLoader(); toast('error', errMsg(err)); });
 }
@@ -1337,7 +1395,7 @@ document.getElementById('inv-save').addEventListener('click', function () {
   showLoader('Saving investigation...');
   callServer('saveInvestigation', data).then(function (res) {
     hideLoader(); closeModal('modal-investigation'); toast('success', res.message);
-    loadMyInvestigationCases();
+    if (INV_RETURN === 'completed') loadCompletedCases(); else loadMyInvestigationCases();
   }).catch(function (err) { hideLoader(); toast('error', errMsg(err)); });
 });
 
@@ -1849,6 +1907,15 @@ function submitConfirmCase_(status) {
     payload.area = chosen.name;
     payload.areaIsNew = !!chosen.isNew;
   }
+  if (status === 'Patient Not Found') {
+    payload.reason = val('cc-nf-reason');
+    if (!payload.reason) return Promise.reject(new Error(t('nfReasonRequired')));
+    if (payload.reason === 'Other' && !String(payload.remarks || '').trim()) return Promise.reject(new Error(t('nfOtherNeedsRemarks')));
+  }
+  if (status === 'Out Of City') {
+    payload.outAddress = val('cc-out-address').trim(); payload.outStay = val('cc-out-stay').trim(); payload.outInfo = val('cc-out-info').trim();
+    if (!payload.outAddress || !payload.outStay) return Promise.reject(new Error(t('outRequired')));
+  }
   return callServer('confirmCase', CONFIRM_CASE_ID, payload);
 }
 
@@ -1918,10 +1985,21 @@ function toggleAreaActive(areaId, makeActive) {
 /* ============================================================
    HOSPITAL / LAB - third-party reporters
    ============================================================ */
-function labStatusPill(key, reason) {
+function labStatusPill(key, reason, r) {
   var cls = key === 'confirmed' ? 'pill-completed' : (key === 'untraced' ? 'pill-confirmed' : 'pill-unknown');
   var label = key === 'confirmed' ? t('labStatusConfirmed') : (key === 'untraced' ? t('labStatusUntraced') : t('labStatusPending'));
-  var extra = (key === 'untraced' && reason) ? '<div class="footnote" style="margin:2px 0 0;">' + esc(reason) + '</div>' : '';
+  var lines = [];
+  if (key === 'untraced') {
+    if (reason) lines.push(reason);
+    if (r && r.detail) {
+      var d = String(r.detail);
+      lines.push(t('labReason') + ': ' + (d.indexOf('Other: ') === 0 ? reasonLabel_('Other') + ' - ' + d.slice(7) : reasonLabel_(d)));
+    }
+    if (r && r.outAddress) lines.push(t('outAddress') + ': ' + r.outAddress);
+    if (r && r.outStay) lines.push(t('outStay') + ': ' + r.outStay);
+    if (r && r.outInfo) lines.push(t('outInfo') + ': ' + r.outInfo);
+  }
+  var extra = lines.length ? '<div class="footnote" style="margin:3px 0 0;">' + lines.map(esc).join('<br>') + '</div>' : '';
   return '<span class="pill ' + cls + '">' + esc(label) + '</span>' + extra;
 }
 
@@ -1942,7 +2020,7 @@ function loadLabCases() {
     if (!rows.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="7">' + esc(t('labNoCases')) + '</td></tr>'; return; }
     tbody.innerHTML = rows.map(function (r) {
       return '<tr><td>' + esc(r.Case_ID) + '</td><td>' + esc(r.Reporting_Date) + '</td><td>' + esc(r.Patient_Name) + '</td><td>' + esc(r.Age) +
-        '</td><td>' + esc(r.Disease) + '</td><td>' + esc(r.Mobile) + '</td><td>' + labStatusPill(r.labStatus, r.reason) + '</td></tr>';
+        '</td><td>' + esc(r.Disease) + '</td><td>' + esc(r.Mobile) + '</td><td>' + labStatusPill(r.labStatus, r.reason, r) + '</td></tr>';
     }).join('');
   }).catch(function (err) { hideLoader(); toast('error', errMsg(err)); });
 }
@@ -2052,7 +2130,7 @@ function openLabCases(userId) {
     var tbody = document.getElementById('labcases-modal-tbody');
     tbody.innerHTML = rows.length ? rows.map(function (r) {
       return '<tr><td>' + esc(r.Case_ID) + '</td><td>' + esc(r.Reporting_Date) + '</td><td>' + esc(r.Patient_Name) + '</td><td>' + esc(r.Disease) +
-        '</td><td>' + esc(r.Ward || '-') + '</td><td>' + labStatusPill(r.labStatus, r.reason) + '</td></tr>';
+        '</td><td>' + esc(r.Ward || '-') + '</td><td>' + labStatusPill(r.labStatus, r.reason, r) + '</td></tr>';
     }).join('') : '<tr class="empty-row"><td colspan="6">' + esc(t('labNoCases')) + '</td></tr>';
     openModal('modal-labcases');
   }).catch(function (err) { hideLoader(); toast('error', errMsg(err)); });
@@ -2100,6 +2178,7 @@ function syncCcWardMode() {
     document.getElementById(id).closest('.field').style.display = transferring ? 'none' : 'flex';
   });
   if (transferring) document.getElementById('cc-area-wrap').style.display = 'none'; else syncCcAreaVisibility();
+  syncCcExtras();
   var notice = document.getElementById('cc-transfer-notice');
   notice.style.display = transferring ? 'block' : 'none';
   notice.textContent = transferring ? t('transferNotice').replace('{ward}', val('cc-ward')) : '';
@@ -2284,6 +2363,71 @@ document.addEventListener('click', function (e) {
 });
 ['btn-changepin', 'btn-logout'].forEach(function (id) {
   document.getElementById(id).addEventListener('click', function () { document.getElementById('user-menu').classList.remove('open'); });
+});
+
+/* ============================================================
+   UPDATE A FINISHED INVESTIGATION  +  REASONS FOR CLOSED CASES
+   ============================================================ */
+var INV_RETURN = 'myinv';
+var NF_REASON_KEYS = {
+  'Incomplete address': 'nfr_address', 'Mobile number wrong': 'nfr_wrongMobile', 'Call not received': 'nfr_noAnswer',
+  'Mobile switched off / not reachable': 'nfr_switchedOff', 'House locked / patient not at address': 'nfr_locked',
+  'Patient shifted - new address unknown': 'nfr_shifted', 'Other': 'nfr_otherShort'
+};
+function reasonLabel_(v) { var k = NF_REASON_KEYS[v]; return k ? t(k) : (v || ''); }
+function closureNoteHtml_(r) {
+  var lines = [];
+  if (r.Closure_Reason) lines.push(reasonLabel_(r.Closure_Reason));
+  if (r.Out_City_Address) lines.push(t('outAddress') + ': ' + r.Out_City_Address);
+  if (r.Out_City_Stay) lines.push(t('outStay') + ': ' + r.Out_City_Stay);
+  if (r.Out_City_Info) lines.push(t('outInfo') + ': ' + r.Out_City_Info);
+  return lines.length ? '<div class="footnote" style="margin:3px 0 0;">' + lines.map(esc).join('<br>') + '</div>' : '';
+}
+function canUpdateInvestigation_(r) {
+  return (STATE.user.role === 'Supervisor' || STATE.user.role === 'Malaria Inspector') && r.Case_Status === 'Case Confirmed';
+}
+function updateButtonHtml_(r) {
+  return canUpdateInvestigation_(r) ? ' <button class="btn-icon" onclick="startInvestigationUi(\'' + r.Case_ID + '\', \'completed\')">\u270F\uFE0F ' + esc(t('btnUpdate')) + '</button>' : '';
+}
+function setInvUpdateMode_(res) {
+  var upd = !!res.isUpdate;
+  document.querySelector('#modal-investigation .modal-header h3').textContent = upd ? t('updateInvestigation') : t('caseInvestigation');
+  document.getElementById('inv-save').textContent = upd ? t('updateInvestigation') : t('saveInvestigation');
+  var line = document.getElementById('inv-last-updated');
+  if (res.lastUpdatedText) {
+    line.textContent = res.updatedByName
+      ? t('invLastUpdatedBy').replace('{when}', res.lastUpdatedText).replace('{name}', res.updatedByName)
+      : t('invLastUpdated').replace('{when}', res.lastUpdatedText);
+    line.style.display = 'block';
+  } else { line.style.display = 'none'; line.textContent = ''; }
+}
+function syncCcExtras() {
+  var transferring = !!val('cc-ward') && val('cc-ward') !== CC_ORIG_WARD;
+  var s = val('cc-status');
+  document.getElementById('cc-nf-wrap').style.display = (!transferring && s === 'Patient Not Found') ? 'flex' : 'none';
+  document.getElementById('cc-out-wrap').style.display = (!transferring && s === 'Out Of City') ? 'block' : 'none';
+}
+document.getElementById('cc-status').addEventListener('change', syncCcExtras);
+
+/* ============================================================
+   WRONG CLAIM: send a pending case back to Unknown Cases
+   ============================================================ */
+var WC_CASE_ID = '';
+function openWrongClaimModal(caseId) {
+  var c = PENDING_CACHE.find(function (r) { return String(r.Case_ID) === String(caseId); });
+  if (!c) return;
+  WC_CASE_ID = caseId;
+  document.getElementById('wc-note').value = '';
+  document.getElementById('wc-case-info').innerHTML =
+    infoRow('Case ID', c.Case_ID) + infoRow('Patient', c.Patient_Name) + infoRow('Disease', c.Disease) + infoRow('Address', c.Address) + infoRow('Ward', c.Ward);
+  openModal('modal-wrongclaim');
+}
+document.getElementById('wc-confirm').addEventListener('click', function () {
+  showLoader('Saving...');
+  callServer('releaseClaim', WC_CASE_ID, { note: val('wc-note') }).then(function (res) {
+    hideLoader(); closeModal('modal-wrongclaim'); toast('success', res.message);
+    loadPendingCases();
+  }).catch(function (err) { hideLoader(); toast('error', errMsg(err)); });
 });
 
 

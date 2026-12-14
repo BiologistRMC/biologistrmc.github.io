@@ -432,6 +432,22 @@
   </div>
 </div>
 
+<!-- ============ MODAL: WRONG CLAIM (send a case back to Unknown Cases) ============ -->
+<div class="modal-overlay" id="modal-wrongclaim">
+  <div class="modal">
+    <div class="modal-header"><h3 data-i18n="wrongClaimTitle">Wrong Claim?</h3><button class="modal-close" data-close="modal-wrongclaim">&times;</button></div>
+    <div class="modal-body">
+      <div class="readonly-box" id="wc-case-info"></div>
+      <div class="footnote" style="margin:0 0 12px;" data-i18n="wrongClaimText">This case will go back to Unknown Cases so the right ward can claim it. It will no longer be in your pending list.</div>
+      <div class="field full"><label data-i18n="wrongClaimNote">Reason (optional)</label><textarea id="wc-note" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-close="modal-wrongclaim" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-wrongclaim-confirm" id="wc-confirm" data-i18n="wrongClaimBtn">Send back to Unknown Cases</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ MODAL: CONFIRM CASE (Step 1) ============ -->
 <div class="modal-overlay" id="modal-confirmcase">
   <div class="modal">
@@ -466,6 +482,23 @@
             <option value="Wrong Number" data-i18n="statusWrongNumber">Wrong Number</option>
             <option value="Duplicate Case" data-i18n="statusDuplicateCase">Duplicate Case</option>
           </select>
+        </div>
+        <div class="field full" id="cc-nf-wrap" style="display:none;"><label data-i18n="nfReason">Reason (patient not found)</label> <span class="req">*</span>
+          <select id="cc-nf-reason">
+            <option value="" data-i18n="select">Select</option>
+            <option value="Incomplete address" data-i18n="nfr_address">Incomplete address</option>
+            <option value="Mobile number wrong" data-i18n="nfr_wrongMobile">Mobile number wrong</option>
+            <option value="Call not received" data-i18n="nfr_noAnswer">Call not received</option>
+            <option value="Mobile switched off / not reachable" data-i18n="nfr_switchedOff">Mobile switched off / not reachable</option>
+            <option value="House locked / patient not at address" data-i18n="nfr_locked">House locked / patient not at address</option>
+            <option value="Patient shifted - new address unknown" data-i18n="nfr_shifted">Patient shifted - new address unknown</option>
+            <option value="Other" data-i18n="nfr_other">Other (describe in Remarks)</option>
+          </select>
+        </div>
+        <div id="cc-out-wrap" style="display:none;">
+          <div class="field full" style="margin-bottom:12px;"><label data-i18n="outAddress">Out-of-city address</label> <span class="req">*</span><textarea id="cc-out-address" rows="2"></textarea></div>
+          <div class="field full" style="margin-bottom:12px;"><label data-i18n="outStay">Period of stay</label> <span class="req">*</span><input type="text" id="cc-out-stay" data-i18n-placeholder="outStayPlaceholder" placeholder="e.g. 15 Nov to 15 Dec, or since October"></div>
+          <div class="field full" style="margin-bottom:12px;"><label data-i18n="outInfo">Other information</label><textarea id="cc-out-info" rows="2"></textarea></div>
         </div>
         <div class="field full" id="cc-area-wrap" style="display:none;position:relative;">
           <label data-i18n="areaSociety">Area / Society</label>
@@ -585,6 +618,7 @@
         </div>
       </details>
     </div>
+    <div class="footnote" id="inv-last-updated" style="display:none;margin:0;padding:8px 22px;background:#f8fafc;border-top:1px solid var(--border);"></div>
     <div class="modal-footer">
       <button class="btn btn-secondary" data-close="modal-investigation" data-i18n="cancel">Cancel</button>
       <button class="btn btn-primary" id="inv-save" data-i18n="saveInvestigation">Save Investigation</button>

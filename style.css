@@ -247,7 +247,12 @@
   .area-item:hover{background:var(--teal-light);}
   .area-create{color:var(--navy);font-weight:700;border-top:1px solid var(--border);}
 
-    /* ---- profile menu wrapper: invisible on desktop, a drop-down on phones ---- */
+    /* ---- Wrong Claim (button in the pending list + its confirm button) ---- */
+  .btn-wrongclaim{background:#fff;color:var(--danger);border:1px solid #f0c4be;}
+  .btn-wrongclaim:hover{background:#fdf0ee;}
+  .btn-wrongclaim-confirm{background:var(--danger);color:#fff;border:1px solid var(--danger);padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;}
+
+  /* ---- profile menu wrapper: invisible on desktop, a drop-down on phones ---- */
   .user-menu{display:contents;}
   .userbox .lang-toggle{order:1;} .userbox .who{order:2;} .userbox .avatar{order:3;} #btn-changepin{order:4;} #btn-logout{order:5;}
   .bottomnav,.more-sheet{display:none;}
@@ -420,6 +425,12 @@
     #unknown-tbody td .btn,#pending-tbody td .btn,#myinv-tbody td .btn,#completed-tbody td .btn,
     #unknown-tbody td .btn-icon,#pending-tbody td .btn-icon,#myinv-tbody td .btn-icon,#completed-tbody td .btn-icon{flex:1 1 0;text-align:center;justify-content:center;}
     #unknown-tbody td .btn-icon,#pending-tbody td .btn-icon,#myinv-tbody td .btn-icon,#completed-tbody td .btn-icon{border:1px solid var(--border);border-radius:10px;padding:11px 8px;display:flex;align-items:center;justify-content:center;gap:4px;}
+
+    #completed-tbody tr:not(.empty-row) > td:nth-child(7):has(.footnote){flex:1 1 100%;text-align:left !important;max-width:none;}   /* a closed case's reason / out-of-city details get their own line */
+    #completed-tbody tr:not(.empty-row) > td:nth-child(7):has(.footnote) .footnote{font-size:12.5px;line-height:1.45;margin-top:5px;}
+
+    #pending-tbody tr:not(.empty-row) > td:nth-child(11){flex-wrap:wrap;}
+    #pending-tbody td .btn-wrongclaim{flex:1 1 100% !important;order:5;}
 
     /* ---- windows (modals) fill the screen, with the buttons pinned at the bottom ---- */
     .modal-overlay{padding:0;align-items:stretch;}
