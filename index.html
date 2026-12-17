@@ -79,6 +79,9 @@
             <div class="name" id="hdr-username">-</div>
             <div class="meta"><span id="hdr-role" class="badge-role">-</span> <span id="hdr-ward"></span></div>
           </div>
+          <button class="btn-logout menu-only-mobile" id="btn-alerts" type="button"></button>
+          <button class="btn-logout menu-only-mobile" id="btn-emailalerts" type="button" style="display:none;"></button>
+          <button class="btn-logout menu-only-mobile" id="btn-notify" type="button" style="display:none;"></button>
           <button class="btn-logout" id="btn-changepin" data-i18n="changePin" style="margin-right:6px;">Change PIN</button>
           <button class="btn-logout" id="btn-logout" data-i18n="logOut">Log Out</button>
         </div>
@@ -89,6 +92,10 @@
     <nav class="mainnav" id="mainnav"></nav>
 
     <nav class="bottomnav" id="bottomnav"></nav>
+    <div class="alert-banner" id="alert-banner" style="display:none;" role="alert">
+      <span class="alert-ico">&#128276;</span><span class="alert-text" id="alert-text"></span>
+      <button class="alert-view" id="alert-view" data-i18n="alertView">View</button><button class="alert-close" id="alert-close" aria-label="Close">&times;</button>
+    </div>
     <div class="more-sheet" id="more-sheet"><div class="more-backdrop"></div>
       <div class="more-panel"><div class="more-title" data-i18n="tabMore">More</div><div id="more-list"></div></div></div>
 

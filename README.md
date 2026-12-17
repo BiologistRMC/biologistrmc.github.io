@@ -7,8 +7,9 @@ Your old Google link keeps working too - it is a safe fallback.
 ## Part A - update the Google side (once)
 1. In the Apps Script editor, replace the project files with the ones from **RMC-SCSS.zip** (all of them).
 2. Deploy -> Manage deployments -> pencil -> **New version** -> Deploy. (Same address as before.)
-   (If you installed the previous release, no `setupDatabase` run is needed again - this release adds no new columns. If you are updating from an older version, run `setupDatabase` once: it only adds missing columns and never overwrites your data.)
-3. Open your usual Google link. The header should show **(v36-2026-12-12-wrongclaim)**. Log in once to check.
+   **This release adds one new column to the Google Sheet:** in the Apps Script editor choose `setupDatabase` and press **Run** once. It only adds missing columns and never overwrites your data.
+   **Optional - e-mail alerts when the app is closed:** also run `setupAlertEmailTrigger` once and accept the e-mail permission when Google asks. Each person then switches "Email alerts" on in their profile menu (it is off by default). In `Config.gs` you can put your website address in `APP_LINK` so the e-mail links to it.
+3. Open your usual Google link. The header should show **(v39-2026-12-14-alerts3)**. Log in once to check.
    The website cannot work until this step is done.
 
 ## Part B - put the website on GitHub (free)

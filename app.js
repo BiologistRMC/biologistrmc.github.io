@@ -15,7 +15,7 @@ var STATE = {
   lang: 'en'
 };
 
-var APP_BUILD = 'v36-2026-12-12-wrongclaim';
+var APP_BUILD = 'v39-2026-12-14-alerts3';
 console.log('RMC-SCSS build:', APP_BUILD);
 
 /* ============================================================
@@ -168,6 +168,15 @@ var I18N = {
     wrongClaimText: 'This case will go back to Unknown Cases so the right ward can claim it. It will no longer be in your pending list.',
     wrongClaimNote: 'Reason (optional)',
     wrongClaimBtn: 'Send back to Unknown Cases',
+    alertTitle: 'New case reported',
+    alertNewUnknown: '{n} new case(s) waiting in Unknown Cases',
+    alertView: 'View',
+    alertsOn: 'Alerts: On',
+    alertsOff: 'Alerts: Off',
+    notifyEnable: 'Show phone notifications',
+    notifyBlocked: 'Phone notifications are blocked in the browser settings',
+    emailAlertsOn: 'Email alerts: On',
+    emailAlertsOff: 'Email alerts: Off',
     installApp: 'Install app on this phone',
     installIosHint: 'iPhone: tap the Share button, then "Add to Home Screen".',
     areaSociety: 'Area / Society', areaPlaceholder: 'Type to search or add area / society',
@@ -330,6 +339,15 @@ var I18N = {
     wrongClaimText: 'આ કેસ "અજ્ઞાત કેસો" માં પાછો જશે, જેથી સાચા વોર્ડના સુપરવાઈઝર તેને ક્લેમ કરી શકે. તે તમારા પેન્ડિંગ કેસમાંથી નીકળી જશે.',
     wrongClaimNote: 'કારણ (વૈકલ્પિક)',
     wrongClaimBtn: 'અજ્ઞાત કેસોમાં પાછો મોકલો',
+    alertTitle: 'નવો કેસ નોંધાયો',
+    alertNewUnknown: 'અજ્ઞાત કેસોમાં {n} નવા કેસ રાહ જુએ છે',
+    alertView: 'જુઓ',
+    alertsOn: 'એલર્ટ: ચાલુ',
+    alertsOff: 'એલર્ટ: બંધ',
+    notifyEnable: 'ફોનમાં નોટિફિકેશન બતાવો',
+    notifyBlocked: 'ફોન નોટિફિકેશન બ્રાઉઝર સેટિંગમાં બંધ છે',
+    emailAlertsOn: 'ઈમેલ એલર્ટ: ચાલુ',
+    emailAlertsOff: 'ઈમેલ એલર્ટ: બંધ',
     installApp: 'આ ફોનમાં એપ ઇન્સ્ટોલ કરો',
     installIosHint: 'iPhone: શેર બટન દબાવો, પછી "Add to Home Screen" દબાવો.',
     areaSociety: 'વિસ્તાર / સોસાયટી', areaPlaceholder: 'વિસ્તાર / સોસાયટી શોધો અથવા ઉમેરો',
@@ -529,6 +547,7 @@ function fetchBootData_() {
     STATE.rejectedTestTypes = cfg.rejectedTestTypes || [];
     STATE.labMaxCaseAgeDays = (cfg.labMaxCaseAgeDays !== undefined) ? cfg.labMaxCaseAgeDays : 3;
     STATE.prefetchedStats = d.stats || null;     // the Home page uses these once, instead of asking again
+    STATE.prefetchedAlerts = d.alerts || null;   // the alert badges start from these, instead of asking again
   });
 }
 function loadMasterDataAndBoot() {
@@ -562,6 +581,7 @@ function bootShell() {
   buildNav();
   populateMasterDropdowns();
   showPage(u.role === 'Hospital/Lab' ? 'labcases' : 'home');
+  startAlerts_();
 }
 document.getElementById('btn-logout').addEventListener('click', function () {
   callServer('logout').catch(function () { /* best-effort; log out client-side regardless */ });
@@ -628,6 +648,8 @@ function buildNav() {
   document.getElementById('pending-title').textContent = (STATE.user.role === 'Admin') ? t('navCases') : t('navMyPending');
   document.getElementById('pending-sub').textContent = (STATE.user.role === 'Admin') ? 'Ward-wise pending overview and case list' : 'Claimed cases awaiting Confirm Case';
   buildBottomNav_(items);
+  renderAlertBadges_();
+  refreshAlertMenu_();
 }
 
 function showPage(pageId) {
@@ -2426,9 +2448,184 @@ document.getElementById('wc-confirm').addEventListener('click', function () {
   showLoader('Saving...');
   callServer('releaseClaim', WC_CASE_ID, { note: val('wc-note') }).then(function (res) {
     hideLoader(); closeModal('modal-wrongclaim'); toast('success', res.message);
+    markSeen_(WC_CASE_ID);          // my own wrong-claim must not alert me about the case I just sent back
     loadPendingCases();
   }).catch(function (err) { hideLoader(); toast('error', errMsg(err)); });
 });
+
+/* ============================================================
+   NEW-CASE ALERTS: red count badges, banner, vibration, sound, phone notification
+   ------------------------------------------------------------
+   Every minute the app asks the server one light question ("what is waiting for me?").
+   Alerts never contain a patient's name or number.
+   ============================================================ */
+var ALERT_INTERVAL_MS = 60000;           // normal gap between checks
+var ALERT_FULL_EVERY_MS = 600000;        // every 10 minutes ask for the full answer, not just "has anything changed?"
+var ALERT_IDLE_AFTER_MS = 600000;        // nobody touched the screen for 10 minutes: check less often
+var ALERT_HIDDEN_GRACE_MS = 600000;      // app in the background: keep checking for 10 minutes, then pause until it is opened again
+var ALERT = { running: false, timer: null, seen: null, busy: false, stamp: '', lastFull: 0, unchanged: 0, lastActive: Date.now(), hiddenSince: 0,
+              counts: { unknown: 0, pending: 0, myinv: 0 }, hideTimer: null, ctx: null };
+var BASE_TITLE = document.title;
+var BADGE_PAGES = { unknown: 'unknown', pending: 'pending', myinv: 'myinvestigation' };
+var ALERT_WRITES = ['claimCase', 'releaseClaim', 'confirmCase', 'transferCase', 'saveInvestigation', 'saveNewCase', 'updateCase'];
+
+function alertsOn_() { try { return localStorage.getItem('rmcAlerts') !== 'off'; } catch (e) { return true; } }
+function seenKey_() { return 'rmcSeenUnknown:' + (STATE.user && STATE.user.userId); }
+function loadSeen_() { try { var s = JSON.parse(localStorage.getItem(seenKey_()) || 'null'); return Array.isArray(s) ? s : null; } catch (e) { return null; } }
+function saveSeen_(ids) { try { localStorage.setItem(seenKey_(), JSON.stringify(ids)); } catch (e) { /* private mode */ } }
+function markSeen_(id) {
+  id = String(id);
+  if (ALERT.seen && ALERT.seen.indexOf(id) === -1) { ALERT.seen.push(id); saveSeen_(ALERT.seen); }
+}
+function anyModalOpen_() { return !!document.querySelector('.modal-overlay.active'); }
+
+function startAlerts_() {
+  stopAlerts_();
+  if (['Admin', 'Supervisor', 'Malaria Inspector'].indexOf(STATE.user.role) === -1) return;
+  ALERT.seen = loadSeen_();                     // what this person had seen last time (null on a very first visit: just learn, no alert)
+  ALERT.running = true; ALERT.stamp = ''; ALERT.unchanged = 0; ALERT.lastActive = Date.now(); ALERT.hiddenSince = 0;
+  var pre = STATE.prefetchedAlerts; STATE.prefetchedAlerts = null;
+  if (pre) { ALERT.stamp = pre.stamp || ''; ALERT.lastFull = Date.now(); applyAlerts_(pre); scheduleAlertPoll_(); }   // already delivered with the start-up request
+  else pollAlerts_(true);
+  openPageFromUrl_();
+}
+function stopAlerts_() { ALERT.running = false; if (ALERT.timer) clearTimeout(ALERT.timer); ALERT.timer = null; }
+/** How long to wait before the next check: gentler when nothing is happening, when idle, or in the background; slightly randomised. */
+function alertDelay_() {
+  var d = ALERT_INTERVAL_MS;
+  if (ALERT.unchanged >= 5) d = ALERT_INTERVAL_MS * 2;
+  if (Date.now() - ALERT.lastActive > ALERT_IDLE_AFTER_MS) d = Math.max(d, ALERT_INTERVAL_MS * 3);
+  if (document.visibilityState === 'hidden') d = Math.max(d, ALERT_INTERVAL_MS * 2);
+  return Math.round(d * (0.85 + Math.random() * 0.3));
+}
+function scheduleAlertPoll_() {
+  if (ALERT.timer) clearTimeout(ALERT.timer);
+  ALERT.timer = null;
+  if (!ALERT.running) return;
+  if (document.visibilityState === 'hidden' && ALERT.hiddenSince && Date.now() - ALERT.hiddenSince > ALERT_HIDDEN_GRACE_MS) return;   // paused; resumes when the app is opened
+  ALERT.timer = setTimeout(function () { pollAlerts_(false); }, alertDelay_());
+}
+function pollAlerts_(forceFull) {
+  if (ALERT.busy) return;
+  ALERT.busy = true;
+  var full = !!forceFull || !ALERT.stamp || (Date.now() - ALERT.lastFull > ALERT_FULL_EVERY_MS);
+  callServer('getAlertCounts', full ? '' : ALERT.stamp).then(function (res) {
+    if (res.same) { ALERT.unchanged++; return; }
+    ALERT.unchanged = 0; ALERT.stamp = res.stamp || '';
+    if (full) ALERT.lastFull = Date.now();
+    applyAlerts_(res);
+  }).catch(function () { ALERT.unchanged++; /* stay quiet - the next check will try again */ })
+    .then(function () { ALERT.busy = false; scheduleAlertPoll_(); });
+}
+function applyAlerts_(res) {
+  ALERT.counts = { unknown: res.unknown || 0, pending: res.pending || 0, myinv: res.myinv || 0 };
+  renderAlertBadges_();
+  if (STATE.currentPage === 'home') renderHomeCards_({ unknownCases: ALERT.counts.unknown, pendingCase: ALERT.counts.pending, confirmCase: ALERT.counts.myinv });
+  var ids = res.unknownIds || [];
+  var fresh = ALERT.seen ? ids.filter(function (id) { return ALERT.seen.indexOf(id) === -1; }) : [];
+  ALERT.seen = ids; saveSeen_(ids);
+  if (fresh.length) {
+    if (alertsOn_()) announceNew_(fresh, res.latest || []);
+    if (STATE.currentPage === 'unknown' && !anyModalOpen_()) loadUnknownCases();
+  }
+}
+function renderAlertBadges_() {
+  Object.keys(BADGE_PAGES).forEach(function (k) {
+    var n = ALERT.counts[k] || 0, page = BADGE_PAGES[k];
+    document.querySelectorAll('#mainnav button[data-page="' + page + '"], #bottomnav button[data-page="' + page + '"]').forEach(function (b) {
+      var el = b.querySelector('.nbadge');
+      if (!n) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement('i'); el.className = 'nbadge'; b.appendChild(el); }
+      el.textContent = n > 99 ? '99+' : String(n);
+    });
+  });
+  var u = ALERT.counts.unknown || 0;
+  document.title = (u ? '(' + u + ') ' : '') + BASE_TITLE;
+  try { if (u && navigator.setAppBadge) navigator.setAppBadge(u); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) { /* not supported */ }
+}
+function announceNew_(fresh, latest) {
+  var info = latest.filter(function (l) { return fresh.indexOf(l.id) > -1; }).slice(0, 3)
+    .map(function (l) { return [l.disease, l.source].filter(Boolean).join(' - '); }).filter(Boolean).join('; ');
+  var text = t('alertNewUnknown').replace('{n}', fresh.length) + (info ? ' (' + info + ')' : '');
+  showAlertBanner_(text);
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* not supported */ }
+  beep_();
+  if (document.visibilityState === 'hidden') phoneNotify_(text);
+}
+function showAlertBanner_(text) {
+  var b = document.getElementById('alert-banner');
+  document.getElementById('alert-text').textContent = text;
+  b.style.display = 'flex';
+  if (ALERT.hideTimer) clearTimeout(ALERT.hideTimer);
+  ALERT.hideTimer = setTimeout(hideAlertBanner_, 20000);
+}
+function hideAlertBanner_() { document.getElementById('alert-banner').style.display = 'none'; }
+function beep_() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    var c = ALERT.ctx || (ALERT.ctx = new AC()), o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.25, c.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.5);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.55);
+  } catch (e) { /* sound is optional */ }
+}
+function phoneNotify_(text) {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  var opts = { body: text, tag: 'rmc-unknown', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { page: 'unknown' } };
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(t('alertTitle'), opts); });
+    else new Notification(t('alertTitle'), opts);
+  } catch (e) { /* ignore */ }
+}
+function openPageFromUrl_() {
+  var m = /[?&]page=([a-z]+)/.exec(location.search || '');
+  if (m && ['unknown', 'pending', 'myinvestigation'].indexOf(m[1]) > -1) showPage(m[1]);
+}
+/** The profile-menu switches: alerts on/off, and (website only) ask for phone-notification permission. */
+function refreshAlertMenu_() {
+  var a = document.getElementById('btn-alerts'), n = document.getElementById('btn-notify');
+  if (!a || !n) return;
+  var staff = STATE.user && ['Admin', 'Supervisor', 'Malaria Inspector'].indexOf(STATE.user.role) > -1;
+  a.style.display = staff ? '' : 'none';
+  a.textContent = (alertsOn_() ? '\uD83D\uDD14 ' + t('alertsOn') : '\uD83D\uDD15 ' + t('alertsOff'));
+  var em = document.getElementById('btn-emailalerts');
+  if (em) { em.style.display = staff ? '' : 'none'; em.textContent = '\u2709\uFE0F ' + (STATE.user && STATE.user.emailAlerts ? t('emailAlertsOn') : t('emailAlertsOff')); }
+  var web = typeof window.RMC_API_URL !== 'undefined' && typeof Notification !== 'undefined';
+  if (!staff || !web || Notification.permission === 'granted') { n.style.display = 'none'; return; }
+  n.style.display = '';
+  n.disabled = Notification.permission === 'denied';
+  n.textContent = Notification.permission === 'denied' ? t('notifyBlocked') : t('notifyEnable');
+}
+document.getElementById('btn-alerts').addEventListener('click', function () {
+  try { localStorage.setItem('rmcAlerts', alertsOn_() ? 'off' : 'on'); } catch (e) { /* ignore */ }
+  refreshAlertMenu_();
+});
+document.getElementById('btn-notify').addEventListener('click', function () {
+  if (typeof Notification === 'undefined') return;
+  Notification.requestPermission().then(function () { refreshAlertMenu_(); });
+});
+document.getElementById('alert-view').addEventListener('click', function () { hideAlertBanner_(); showPage('unknown'); });
+document.getElementById('alert-close').addEventListener('click', hideAlertBanner_);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') { ALERT.hiddenSince = Date.now(); return; }
+  ALERT.hiddenSince = 0; ALERT.lastActive = Date.now();
+  if (ALERT.running) { if (ALERT.timer) clearTimeout(ALERT.timer); pollAlerts_(false); }
+});
+['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { ALERT.lastActive = Date.now(); }, { passive: true }); });
+document.getElementById('btn-emailalerts').addEventListener('click', function () {
+  var want = !(STATE.user && STATE.user.emailAlerts);
+  callServer('setMyEmailAlerts', want).then(function (res) { STATE.user.emailAlerts = !!res.emailAlerts; refreshAlertMenu_(); toast('success', res.message); })
+    .catch(function (err) { toast('error', errMsg(err)); });
+});
+// after anything that changes the lists, refresh the badges a moment later (so a number never lags behind what you just did)
+(function () {
+  var original = callServer;
+  callServer = function (fn) {
+    var p = original.apply(this, arguments);
+    if (ALERT_WRITES.indexOf(fn) > -1 && ALERT.running) p.then(function () { setTimeout(function () { pollAlerts_(false); }, 800); }, function () {});
+    return p;
+  };
+})();
 
 
 /* ============================================================
@@ -2436,6 +2633,9 @@ document.getElementById('wc-confirm').addEventListener('click', function () {
    ============================================================ */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* optional */ }); });
+}
+if ('serviceWorker' in navigator) {   // a tap on a phone notification asks the open app to show that page
+  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'open-page' && STATE.user) showPage(e.data.page); });
 }
 var __installEvt = null;
 window.addEventListener('beforeinstallprompt', function (e) {
